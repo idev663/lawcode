@@ -1,0 +1,2446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contract Law — Spot the Crime</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --ink:#1a1a18;--ink2:#3d3b35;--ink3:#6b6860;
+  --paper:#faf8f3;--paper2:#f2efe8;--paper3:#e8e4d8;
+  --seal:#8b1a1a;--gold:#c9a84c;--gold2:#e8c96a;
+  --green:#1b5e20;--border:#d4cfc0;
+}
+html,body{min-height:100vh;background:var(--paper);font-family:'EB Garamond',Georgia,serif;color:var(--ink);}
+body{padding:0;max-width:900px;margin:0 auto;}
+
+/* NAV */
+.nav{display:flex;background:var(--ink);border-radius:0 0 10px 10px;overflow:hidden;position:sticky;top:0;z-index:100;}
+.nav-tab{flex:1;padding:12px 10px;font-size:11px;font-family:'EB Garamond',serif;letter-spacing:0.1em;text-transform:uppercase;color:rgba(255,255,255,0.45);cursor:pointer;border:none;background:transparent;transition:all 0.2s;border-right:1px solid rgba(255,255,255,0.07);}
+.nav-tab:last-child{border-right:none;}
+.nav-tab.active{background:var(--gold);color:var(--ink);font-weight:700;}
+.nav-tab:hover:not(.active){color:rgba(255,255,255,0.8);}
+
+/* PANES */
+.pane{display:none;padding:1.5rem;}
+.pane.active{display:block;}
+
+/* CONTRACT PAPER */
+.contract-paper{background:var(--paper);border:1px solid var(--border);border-radius:4px;padding:2rem 2.5rem;margin-bottom:1.25rem;position:relative;box-shadow:0 2px 16px rgba(0,0,0,0.08),inset 0 0 0 1px rgba(255,255,255,0.5);}
+.contract-paper::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--seal),var(--gold),var(--seal));border-radius:4px 4px 0 0;}
+.contract-header{text-align:center;border-bottom:1.5px solid var(--ink);padding-bottom:1.25rem;margin-bottom:1.25rem;}
+.contract-title{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;letter-spacing:0.03em;}
+.contract-subtitle{font-size:12px;color:var(--ink3);letter-spacing:0.1em;text-transform:uppercase;margin-top:4px;}
+.contract-body{font-size:13px;line-height:1.9;color:var(--ink2);white-space:pre-wrap;font-family:'EB Garamond',serif;}
+
+/* QUESTION CARD */
+.q-card{background:var(--ink);border-radius:8px;padding:1.5rem;margin-bottom:1rem;color:white;}
+.q-label{font-size:10px;letter-spacing:0.15em;text-transform:uppercase;color:var(--gold);margin-bottom:8px;}
+.q-text{font-family:'Playfair Display',serif;font-size:16px;line-height:1.6;color:white;}
+
+/* ANSWERS */
+.answer-btn{width:100%;text-align:left;padding:11px 15px;margin:5px 0;border-radius:6px;border:2px solid var(--ink);background:rgba(255,255,255,0.06);color:var(--ink);font-size:13px;font-family:'EB Garamond',serif;cursor:pointer;transition:all 0.18s;display:flex;align-items:flex-start;gap:10px;}
+.answer-btn:hover:not(:disabled){background:rgba(201,168,76,0.22);border-color:var(--gold);color:var(--ink);}
+.answer-btn.correct{background:rgba(34,120,50,0.18);border-color:#2e7d32;color:#1b3a1e;}
+.answer-btn.wrong{background:rgba(139,26,26,0.18);border-color:var(--seal);color:#5c1010;}
+.answer-btn:disabled{cursor:default;}
+.opt-letter{width:22px;height:22px;min-width:22px;border-radius:50%;border:2px solid var(--ink);color:var(--ink);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;margin-top:1px;}
+
+/* VERDICT */
+.verdict-box{border-radius:8px;padding:1.25rem;margin-top:1rem;font-size:13px;line-height:1.7;}
+.verdict-box.correct{background:rgba(34,120,50,0.1);border:1px solid rgba(34,120,50,0.3);color:#1b5e20;}
+.verdict-box.wrong{background:rgba(139,26,26,0.08);border:1px solid rgba(139,26,26,0.25);color:#5c1010;}
+.verdict-title{font-family:'Playfair Display',serif;font-size:15px;font-weight:700;margin-bottom:6px;}
+
+/* HUD */
+.hud{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;flex-wrap:wrap;gap:8px;}
+.hud-label{font-size:10px;text-transform:uppercase;letter-spacing:0.1em;color:var(--ink3);}
+.hud-score{font-family:'Playfair Display',serif;font-size:26px;font-weight:700;}
+.hud-pct{font-size:13px;color:var(--ink3);font-style:italic;}
+
+/* PROGRESS */
+.progress-wrap{background:var(--paper3);border-radius:2px;height:3px;margin-bottom:1.5rem;overflow:hidden;}
+.progress-fill{height:100%;background:var(--gold);border-radius:2px;transition:width 0.4s ease;}
+
+/* BADGES */
+.badge{display:inline-block;font-size:10px;padding:3px 10px;border-radius:20px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;}
+.b-easy{background:#d4edda;color:#1b5e20;}
+.b-medium{background:#fff3cd;color:#7c4a00;}
+.b-hard{background:#ffe0e0;color:#8b1a1a;}
+.b-expert{background:#ede0ff;color:#4a1a8b;}
+
+/* PIPS */
+.pip{display:inline-block;width:7px;height:7px;border-radius:50%;margin:0 2px;background:var(--paper3);}
+.pip.ok{background:#2e7d32;}.pip.bad{background:var(--seal);}.pip.cur{background:var(--gold);}.pip.skip{background:var(--ink3);}
+
+/* BUTTONS */
+.btn{padding:9px 20px;font-size:13px;font-family:'EB Garamond',serif;cursor:pointer;border-radius:4px;border:1px solid var(--border);background:var(--paper);color:var(--ink);font-weight:500;transition:all 0.15s;}
+.btn:hover{background:var(--paper3);}
+.btn-gold{background:var(--gold);border-color:var(--gold);color:var(--ink);}
+.btn-gold:hover{background:var(--gold2);}
+.btn-dark{background:var(--ink);border-color:var(--ink);color:white;}
+.btn-dark:hover{background:var(--ink2);}
+.next-btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:12px;margin-top:1rem;border-radius:6px;border:1px solid var(--gold);background:transparent;color:var(--gold);font-family:'Playfair Display',serif;font-size:14px;cursor:pointer;transition:all 0.18s;}
+.next-btn:hover{background:var(--gold);color:var(--ink);}
+
+/* CONTRACT TOGGLE */
+.contract-toggle{display:flex;align-items:center;gap:6px;padding:7px 14px;font-size:11px;font-family:'EB Garamond',serif;letter-spacing:0.07em;text-transform:uppercase;cursor:pointer;border:1px solid var(--border);border-radius:4px;background:var(--paper2);color:var(--ink3);margin-bottom:10px;}
+.contract-toggle:hover{background:var(--paper3);}
+
+/* SEAL */
+.seal{position:absolute;bottom:1rem;right:1.5rem;width:52px;height:52px;border-radius:50%;border:2px solid var(--seal);display:flex;align-items:center;justify-content:center;opacity:0.12;}
+.seal-text{font-size:7px;font-weight:700;color:var(--seal);text-align:center;letter-spacing:0.04em;text-transform:uppercase;line-height:1.3;}
+
+/* RESULT */
+.result-paper{background:var(--paper);border:1px solid var(--border);border-radius:4px;padding:3rem 2rem;text-align:center;box-shadow:0 2px 16px rgba(0,0,0,0.08);}
+.result-pct{font-family:'Playfair Display',serif;font-size:72px;font-weight:700;line-height:1;}
+.result-fraction{font-size:20px;color:var(--ink3);margin-top:4px;}
+.result-verdict{font-family:'Playfair Display',serif;font-size:20px;font-style:italic;margin-top:1rem;}
+
+/* DRAFT */
+.draft-header{background:var(--ink);padding:1.25rem 1.5rem;display:flex;align-items:center;justify-content:space-between;border-radius:4px 4px 0 0;}
+.draft-title{font-family:'Playfair Display',serif;font-size:16px;color:white;}
+.draft-sub{font-size:11px;color:rgba(255,255,255,0.4);letter-spacing:0.08em;text-transform:uppercase;margin-top:2px;}
+.draft-body{padding:1.5rem;background:var(--paper);border:1px solid var(--border);border-top:none;}
+.demand-row{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid var(--paper3);}
+.demand-row:last-child{border-bottom:none;}
+.demand-icon{width:20px;height:20px;min-width:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;margin-top:1px;}
+.d-pending{background:var(--paper3);color:var(--ink3);}
+.d-met{background:#d4edda;color:#1b5e20;}
+.d-missed{background:#ffe0e0;color:#8b1a1a;}
+.demand-text{font-size:13px;color:var(--ink2);line-height:1.5;}
+.draft-textarea{width:100%;min-height:300px;padding:1.25rem;font-size:13px;font-family:'EB Garamond',serif;color:var(--ink);background:var(--paper);border:none;border-top:1px solid var(--border);outline:none;resize:vertical;line-height:1.8;}
+.action-bar{display:flex;gap:10px;align-items:center;padding:1rem 1.5rem;background:var(--paper2);border:1px solid var(--border);border-top:none;border-radius:0 0 4px 4px;flex-wrap:wrap;}
+
+/* SCENARIO TABS */
+.sc-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1rem;}
+.sc-tab{padding:6px 14px;font-size:12px;font-family:'EB Garamond',serif;cursor:pointer;border-radius:20px;border:1px solid var(--border);background:var(--paper);color:var(--ink3);transition:all 0.15s;}
+.sc-tab.active{background:var(--ink);color:var(--gold);border-color:var(--ink);}
+
+/* BUILD FORM */
+.form-group{margin-bottom:1rem;}
+.form-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--ink3);margin-bottom:6px;display:block;}
+.form-control{width:100%;padding:9px 11px;font-size:13px;font-family:'EB Garamond',serif;color:var(--ink);background:var(--paper2);border:1px solid var(--border);border-radius:4px;outline:none;}
+.form-control:focus{border-color:var(--gold);}
+textarea.form-control{resize:vertical;}
+.opt-build-row{display:flex;gap:8px;align-items:center;margin-bottom:7px;}
+.opt-build-row input[type=radio]{accent-color:var(--gold);width:auto;}
+
+/* LIBRARY */
+.lib-item{background:var(--paper);border:1px solid var(--border);border-radius:4px;padding:1.25rem;margin-bottom:10px;}
+.lib-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+
+/* STATS RING */
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:1.5rem 0;}
+.stat-card{background:var(--paper2);border:1px solid var(--border);border-radius:4px;padding:1rem;text-align:center;}
+.stat-val{font-family:'Playfair Display',serif;font-size:28px;font-weight:700;}
+.stat-lbl{font-size:10px;text-transform:uppercase;letter-spacing:0.1em;color:var(--ink3);margin-top:4px;}
+
+/* FILTER BAR */
+.filter-bar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1rem;}
+.filter-btn{padding:5px 12px;font-size:11px;font-family:'EB Garamond',serif;cursor:pointer;border-radius:20px;border:1px solid var(--border);background:var(--paper);color:var(--ink3);}
+.filter-btn.active{background:var(--ink);color:var(--gold);border-color:var(--ink);}
+
+@media(max-width:600px){
+  .contract-paper{padding:1.25rem 1rem;}
+  .pane{padding:1rem;}
+  .stats-grid{grid-template-columns:repeat(2,1fr);}
+}
+</style>
+</head>
+<body>
+
+<div class="nav">
+  <button class="nav-tab active" id="tab-play" onclick="switchTab('play')">Spot the Crime</button>
+  <button class="nav-tab" id="tab-draft" onclick="switchTab('draft')">Draft Mode</button>
+  <button class="nav-tab" id="tab-build" onclick="switchTab('build')">Build</button>
+  <button class="nav-tab" id="tab-library" onclick="switchTab('library')">Library <span id="lib-count"></span></button>
+</div>
+
+<div id="pane-play" class="pane active"><div id="play-area"></div></div>
+<div id="pane-draft" class="pane"><div id="draft-area"></div></div>
+<div id="pane-build" class="pane">
+  <div class="contract-paper">
+    <div class="contract-header"><div class="contract-title">Add a New Case</div><div class="contract-subtitle">Build your case library</div></div>
+    <div class="form-group"><label class="form-label">Scenario</label><textarea class="form-control" id="b-scenario" rows="4" placeholder="Describe the contract situation..."></textarea></div>
+    <div class="form-group"><label class="form-label">Contract excerpt (optional)</label><textarea class="form-control" id="b-contract" rows="6" placeholder="Paste contract clauses here..."></textarea></div>
+    <div class="form-group"><label class="form-label">Answer options — select the correct one</label><div id="opt-inputs"></div></div>
+    <div class="form-group"><label class="form-label">Explanation</label><textarea class="form-control" id="b-explanation" rows="4" placeholder="Explain the legal principle, case law or statute..."></textarea></div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+      <select class="form-control" id="b-difficulty" style="width:auto;">
+        <option value="Easy">Easy</option><option value="Medium" selected>Medium</option>
+        <option value="Hard">Hard</option><option value="Expert">Expert</option>
+      </select>
+      <button class="btn btn-gold" onclick="saveCase()">Save to Library</button>
+      <span id="save-msg" style="font-size:12px;color:var(--green);display:none;font-style:italic;">Saved.</span>
+    </div>
+  </div>
+</div>
+<div id="pane-library" class="pane"><div id="library-area"></div></div>
+
+<script>
+const CASES = [
+  // ── ORIGINAL 10 ──────────────────────────────────────────────────────────
+  {difficulty:"Easy",scenario:"Jake, aged 16, signs a finance agreement for a £12,000 car without his parents' knowledge. The dealer demands the first payment. Jake refuses, saying he is a minor. Can the dealer enforce the agreement?",contract:`MOTOR VEHICLE FINANCE AGREEMENT
+
+Parties: FastWheels Ltd ("Dealer") and Jake Thornton ("Customer")
+Date: 14 March 2026
+
+1. VEHICLE: Ford Focus 1.5, price £12,000
+2. FINANCE: Monthly instalments of £285 over 48 months
+3. CUSTOMER DECLARATION: "I confirm I am of legal age and
+   capacity to enter this agreement."
+4. SIGNATURE: J. Thornton [signed]`,options:["No — contracts with minors for non-necessities are voidable at the minor's option.","Yes — once a minor signs a written contract it is fully binding.","Yes — car finance agreements are always binding regardless of age.","No — but the dealer can keep any deposit already paid."],answer:0,explanation:"Under the Minors' Contracts Act 1987 and common law, contracts with minors for non-necessities are voidable at the minor's option. A financed car is not a 'necessary' — Nash v Inman [1908]. Jake can repudiate the agreement. A minor cannot contract out of minority protection by declaring they are of age.",topic:["Minors"]},
+  {difficulty:"Easy",scenario:"Gemma promises her nephew £500 as a birthday gift. He plans a holiday around it. She pays nothing. He sues. Will he succeed?",contract:`GIFT PROMISE — INFORMAL NOTE
+
+From: Gemma Harries  To: My nephew Daniel
+Date: 1 January 2026
+
+"I promise to give you £500 for your 21st birthday
+in March. Use it for something fun — you deserve it."
+
+[Signed] Gemma`,options:["Yes — a signed written promise to a family member is binding.","No — a gift promise is unenforceable: no consideration from the nephew.","Yes — his reliance makes it binding under promissory estoppel.","No — only because the promise was not witnessed."],answer:1,explanation:"A gratuitous promise lacks consideration — the nephew gave nothing in exchange. Promissory estoppel (High Trees [1947]) is a shield not a sword — it cannot found an independent monetary claim. No remedy.",topic:["Consideration"]},
+  {difficulty:"Easy",scenario:"Anya posts a job advert: 'Graphic designer wanted — £30,000.' Ben emails 'I accept the position.' Anya ignores him and hires someone else. Ben claims a contract was formed.",contract:`JOB ADVERTISEMENT — GraftBoard.co.uk
+
+GRAPHIC DESIGNER WANTED
+Salary: £30,000 per annum
+Location: London (hybrid)
+To apply: email your CV to anya@studioa.co.uk
+
+[No closing date stated.]`,options:["Yes — Ben accepted the offer by replying promptly.","No — a job advert is an invitation to treat; Ben's email was an application, not acceptance.","Yes — online adverts are binding offers once someone responds.","No — employment contracts must be signed in writing."],answer:1,explanation:"Job advertisements are invitations to treat — Partridge v Crittenden [1968]. Ben's email was an application (an offer to work). No contract was formed. Anya was free to hire whoever she chose.",topic:["Offer & Acceptance"]},
+  {difficulty:"Medium",scenario:"Rosa contracts BuildRight to renovate her kitchen for £15,000 by 1 December. BuildRight finishes 20 December. Rosa refuses all payment.",contract:`DOMESTIC RENOVATION CONTRACT
+
+Client: Rosa Mendes    Contractor: BuildRight Ltd
+Price: £15,000
+
+3. COMPLETION DATE: The Contractor shall endeavour to
+   complete the works by 1 December 2026.
+4. PAYMENT: Final payment due on practical completion.
+
+[No clause stating time is of the essence.]`,options:["Rosa — any deadline is automatically a condition.","BuildRight — late performance is only a breach of warranty.","It depends — if time was not of the essence, Rosa can claim damages but may not refuse all payment.","Rosa — the Consumer Rights Act 2015 makes all deadlines conditions."],answer:2,explanation:"Time is not automatically of the essence — Raineri v Miles [1981]. 'Shall endeavour' is not even a firm obligation. Rosa can claim damages for late completion but cannot withhold the full price.",topic:["Time & Performance"]},
+  {difficulty:"Medium",scenario:"Pete is obliged to deliver 500 widgets to Acme for £2,000. He threatens not to deliver unless paid an extra £500. Acme agrees under protest. Pete delivers. Acme refuses the extra £500.",contract:`ORIGINAL SUPPLY CONTRACT — Clause 4:
+"The Supplier shall deliver 500 Type-A widgets by
+15 April 2026. Price: £2,000."
+
+VARIATION EMAIL (Pete to Acme, 10 April):
+"Due to increased costs I won't fulfil the order
+unless you agree to pay an additional £500."
+
+ACME REPLY: "Fine — agreed under protest."`,options:["Yes — Acme freely agreed.","No — Pete provided no fresh consideration; already obliged to deliver.","Yes — any written variation agreed by both parties is enforceable.","No — Pete's threat was economic duress, voiding the variation."],answer:1,explanation:"Performance of an existing contractual duty is not good consideration — Stilk v Myrick [1809]. The extra £500 is unenforceable. 'Agreed under protest' is also relevant to an economic duress argument.",topic:["Consideration"]},
+  {difficulty:"Medium",scenario:"Chloe contracts to cater a festival on 15 August for £20,000. The venue burns down in July. She claims the full fee having spent £8,000 on supplies.",contract:`EVENT CATERING AGREEMENT
+
+Fee: £20,000 (payable on completion)
+
+12. FORCE MAJEURE: Neither party shall be liable for
+    failure to perform due to circumstances beyond
+    their reasonable control, including fire.
+13. NO ADVANCE PAYMENT — fees payable on the day.`,options:["Chloe can claim the full £20,000.","The contract is frustrated — Law Reform (Frustrated Contracts) Act 1943 governs recovery.","Chloe has no claim — frustration bars all recovery.","EventsCo must pay lost profit only."],answer:1,explanation:"Taylor v Caldwell [1863]: venue destroyed = contract frustrated. Under the 1943 Act s.1(3) Chloe may recover a just sum for pre-frustration expenses up to the contract price.",topic:["Frustration"]},
+  {difficulty:"Medium",scenario:"Dan signs up for a gym online. Page 8 of the T&Cs allows the gym to change opening hours 'at any time without notice.' The gym moves to 6pm closing. Dan works until 6pm.",contract:`PLATINUM GYM — TERMS & CONDITIONS (Page 8 of 12)
+
+...
+
+47. OPERATIONAL CHANGES: The Gym reserves the right to
+    alter opening hours at any time and without
+    prior notice to members.
+
+[Clause 47 not highlighted in the sign-up summary.
+No separate acknowledgement obtained from member.]`,options:["No — terms buried deep are never enforceable.","Yes — by clicking 'I agree' Dan accepted all terms.","It depends — under CRA 2015 must be transparent and prominent; if unfair, not binding.","No — oral contracts override written consumer terms."],answer:2,explanation:"CRA 2015 Part 2: terms must be fair, transparent and prominent. Clause 47 on page 8, allowing unilateral changes to core service without notice, is likely unfair under s.62 — not binding on Dan.",topic:["Unfair Terms"]},
+  {difficulty:"Hard",scenario:"SkyBuild's CEO emails TowerCorp in January refusing to complete a March construction contract. TowerCorp immediately engages a replacement. SkyBuild then says they changed their mind.",contract:`EMAIL — Marcus Webb (CEO, SkyBuild Ltd)
+To: contracts@towercorp.com  Date: 14 January 2026
+
+"SkyBuild Ltd will not be proceeding with the
+Harbour Point development. We are unable to
+resource this project. Consider this contract
+at an end."
+
+[TowerCorp engaged replacement contractor Apex Build
+same day — cost uplift £340,000]`,options:["No — TowerCorp must wait until the March deadline.","Yes — SkyBuild's email was an anticipatory breach; TowerCorp can sue immediately.","No — a CEO email is insufficient to constitute formal repudiation.","Yes — but only after a 30-day notice to cure."],answer:1,explanation:"Anticipatory breach — Hochster v De La Tour [1853]. Clear pre-performance refusal allows immediate acceptance and suit. TowerCorp accepted by engaging a replacement. SkyBuild cannot retract once accepted. The £340,000 uplift is recoverable.",topic:["Anticipatory Breach"]},
+  {difficulty:"Hard",scenario:"Ellie agrees to sell a rare painting for £50,000. Unknown to both, it was destroyed two weeks before contracting. The gallery paid a £10,000 deposit and demands it back.",contract:`ART SALE AGREEMENT
+
+Subject: 'Evening on the Thames' (oil, 1887)
+Price: £50,000
+Deposit: £10,000 paid on signing
+
+5. RISK: Risk passes to Buyer on delivery.
+6. TITLE: Title passes on full payment.
+
+[Both parties unaware painting was destroyed
+in a warehouse fire on 1 March 2026.
+Contract signed 15 March 2026.]`,options:["Ellie — both parties contracted freely.","The gallery — contract void for common mistake as to existence; deposit must be returned.","The gallery — Ellie committed fraudulent misrepresentation.","Ellie — risk passed to the gallery on signing."],answer:1,explanation:"Both parties mistaken as to existence of subject matter — void ab initio: Couturier v Hastie [1856]; s.6 Sale of Goods Act 1979. Risk clause (clause 5) is irrelevant — delivery never happened. Deposit recoverable in unjust enrichment.",topic:["Mistake"]},
+  {difficulty:"Hard",scenario:"NovaCorp's contract has a £500/day liquidated damages clause. SupplyMax is 14 days late. NovaCorp claims £7,000. SupplyMax says actual loss was only £200.",contract:`COMPONENTS SUPPLY AGREEMENT — Clause 11:
+
+LIQUIDATED DAMAGES: If the Supplier fails to
+deliver by the Delivery Date, the Supplier shall
+pay £500 (five hundred pounds) per day of delay.
+
+The parties acknowledge this represents a genuine
+pre-estimate of loss likely to be suffered.
+
+[Fees paid: £85,000. Delivery 14 days late.]`,options:["SupplyMax — exceeding actual loss is always unenforceable.","NovaCorp — liquidated damages agreed by both parties are always enforceable.","NovaCorp — enforceable if it protects a legitimate interest and is not extravagant: Cavendish Square v Makdessi [2015].","SupplyMax — B2B clauses need independent legal advice."],answer:2,explanation:"Cavendish Square [2015] UKSC 67: a clause is only a penalty if out of all proportion to the legitimate protective interest. £500/day on an £85,000 contract with a 'genuine pre-estimate' recital is not obviously extravagant. NovaCorp likely recovers the full £7,000.",topic:["Liquidated Damages"]},
+
+  // ── 50 NEW CASES ─────────────────────────────────────────────────────────
+  {difficulty:"Easy",scenario:"Omar buys a sofa online from FurniturePlus for £900. It arrives with three broken legs. FurniturePlus says their T&Cs exclude all liability for damage in transit. Omar demands a full refund. Is he entitled?",contract:`FURNITUREPLUS — TERMS & CONDITIONS
+
+14. TRANSIT DAMAGE: FurniturePlus accepts no liability
+    for any damage sustained during delivery. All
+    delivery risk passes to the customer on dispatch.
+    No refunds will be issued for transit damage.
+
+[Sofa purchased online. Broken legs apparent
+on unpacking. Reported within 24 hours.]`,options:["No — Omar accepted the T&Cs which exclude liability.","Yes — under the Consumer Rights Act 2015 goods must be of satisfactory quality; this right cannot be excluded in consumer contracts.","No — transit damage is the courier's responsibility, not the retailer's.","Yes — but only if Omar can prove the sofa was damaged before dispatch."],answer:1,explanation:"CRA 2015 s.9 implies goods must be of satisfactory quality. Under s.31 CRA 2015 any term purporting to exclude this right in a business-to-consumer contract is of no effect. A sofa with three broken legs is plainly not of satisfactory quality. Omar is entitled to a full refund within 30 days under the short-term right to reject (s.20 CRA 2015).",topic:["Liquidated Damages"]},
+  {difficulty:"Easy",scenario:"Lucy books a hotel for New Year's Eve, paying £350 in advance. Three weeks before, the hotel emails to say they are cancelling her booking due to a 'management decision.' Lucy claims her money back plus compensation for costs of rebooking a more expensive hotel. What can she recover?",contract:`HOTEL BOOKING CONFIRMATION
+
+Guest: Lucy Watts
+Date: 31 December 2026
+Room: Deluxe Double
+Total paid: £350 (non-refundable)
+
+Terms: "Bookings are non-refundable. The Hotel
+reserves the right to cancel any booking at its
+absolute discretion."`,options:["Lucy can only recover her £350 — the booking was non-refundable so no extra compensation.","Lucy can recover her £350 and her additional costs (difference in price) as damages for breach of contract.","Lucy cannot recover anything — the hotel exercised its contractual right to cancel.","Lucy can only claim under her travel insurance."],answer:1,explanation:"The hotel's cancellation was itself a breach of contract — you cannot cancel at will and simultaneously deny the other party their remedy. Lucy is entitled to be put in the position she would have been in had the contract been performed: her £350 deposit plus the additional cost of rebooking (the 'difference in price' damages). The non-refundable clause applies to the guest's cancellation, not the hotel's.",topic:["Exclusion Clauses"]},
+  {difficulty:"Easy",scenario:"Two friends, Ali and Ben, agree over dinner that Ali will sell his old bicycle to Ben for £40. Ali later changes his mind. Ben claims there is a binding contract. Is there?",contract:`TEXT MESSAGE EXCHANGE:
+
+Ali: "I'll sell you my bike for £40 if you want it"
+Ben: "Deal — I'll pick it up Saturday"
+Ali: "👍"
+
+[No written agreement. No money exchanged.]`,options:["Yes — offer, acceptance and consideration are all present; a binding contract was formed.","No — contracts for goods must always be in writing to be enforceable.","No — social and domestic agreements between friends are presumed not to be legally binding.","Yes — but only if Ben paid a deposit."],answer:2,explanation:"The rebuttable presumption in social and domestic arrangements is that parties do not intend to create legal relations — Balfour v Balfour [1919]. A casual agreement between friends over dinner, with no formality and no money exchanged, is likely not legally binding absent clear evidence of contractual intent. Ben has no enforceable claim.",topic:["Restraint of Trade"]},
+  {difficulty:"Easy",scenario:"Sarah sees a signed price tag on a coat in a shop: '£150.' She takes the coat to the till and says 'I accept your offer — I'll take it.' The shop assistant rings it up at £180, saying there was a pricing error. Sarah insists she can buy it for £150. Is she right?",contract:`PRICE TAG (in shop window display):
+
+Ladies Winter Coat — Camel
+£150
+
+[Tag handwritten. Coat on mannequin in window.
+Till system shows £180. Manager says tag
+is a pricing error.]`,options:["Yes — the price tag is a valid offer that Sarah accepted.","No — a price tag in a shop is an invitation to treat; the customer makes the offer at the till which the shop can accept or reject.","Yes — a signed price tag becomes a binding offer under consumer protection law.","No — pricing errors are always void under the Consumer Rights Act 2015."],answer:1,explanation:"Price tags and shelf displays are invitations to treat — Pharmaceutical Society v Boots Cash Chemists [1953]. The customer makes the offer when presenting the goods at the till. The shop is free to accept or reject at the correct price. Sarah has no legal right to buy the coat at the mispriced tag.",topic:["Variation"]},
+  {difficulty:"Easy",scenario:"David hires a plumber, Carl, to fix a burst pipe. Carl quotes £300 and completes the work. David refuses to pay, saying they never signed a written contract. Carl sues for his fee. Who wins?",contract:`TEXT MESSAGES:
+
+David: "Can you fix a burst pipe? How much?"
+Carl: "£300 all in, I can come tomorrow 9am"
+David: "Yes please — see you then"
+
+[Carl attended, completed the work, no issues
+raised at the time. No written agreement signed.]`,options:["David — no written contract means no enforceable agreement.","Carl — a verbal contract for services is fully enforceable; David owes £300.","David — contracts for work over £100 must be in writing under English law.","Carl — but he can only recover in quantum meruit, not the agreed price."],answer:1,explanation:"English law does not require contracts for services to be in writing. The text exchange constitutes offer, acceptance, and consideration. Carl performed the agreed work; David owes the agreed price. David's defence has no legal basis — Carl wins.",topic:["Misrepresentation"]},
+  {difficulty:"Medium",scenario:"A car dealer sells James a second-hand car, describing it as 'fully serviced and roadworthy.' James drives it home. Three days later the engine seizes — the car had not been serviced for three years. James wants his money back. The dealer says 'sold as seen.' Can James succeed?",contract:`SECOND-HAND VEHICLE SALE RECEIPT
+
+Vehicle: 2019 VW Golf, 62,000 miles
+Price: £8,500 — paid in full
+
+DEALER STATEMENT (verbal at sale):
+"This car has been fully serviced and is
+in perfect roadworthy condition."
+
+STANDARD TERMS (back of receipt):
+"All vehicles sold as seen. No warranty
+given or implied."`,options:["No — the 'sold as seen' clause covers all defects including undisclosed ones.","Yes — the dealer's verbal statement was a misrepresentation; James can rescind and/or claim damages.","No — James should have had the car inspected before buying.","Yes — but only under the Consumer Rights Act 2015 as a consumer purchase."],answer:1,explanation:"The dealer's statement ('fully serviced and roadworthy') was a false statement of fact that induced the contract — misrepresentation. Under the Misrepresentation Act 1967 s.2(1), James can claim damages (burden on dealer to show reasonable grounds for belief). He may also rescind. The 'sold as seen' clause does not exclude liability for misrepresentation — UCTA 1977 s.8 / MA 1967 s.3 require such exclusions to satisfy reasonableness.",topic:["Dispute Resolution"]},
+  {difficulty:"Medium",scenario:"Paula agrees to purchase a house for £280,000. She pays a £5,000 deposit and exchange of contracts takes place. Before completion, the seller receives a higher offer and refuses to complete. Paula sues for specific performance. Will she succeed?",contract:`CONTRACT FOR SALE OF LAND
+
+Property: 14 Maple Drive, Bristol
+Purchase price: £280,000
+Deposit paid: £5,000 on exchange
+
+3. COMPLETION DATE: 30 days from exchange.
+4. TITLE: Freehold, vacant possession on completion.
+
+[Exchange of contracts: 1 March 2026.
+Seller received higher offer: 10 March 2026.
+Seller refuses to complete: 12 March 2026.]`,options:["No — specific performance is never available for house purchases.","Yes — specific performance is routinely granted for contracts for the sale of land as land is considered unique.","No — Paula can only recover her deposit and moving costs.","Yes — but only if the seller cannot show financial hardship."],answer:1,explanation:"Land is considered unique in English law — no two pieces of land are the same. Specific performance is routinely granted for contracts for the sale of land once contracts have been exchanged: Beswick v Beswick [1968] (general principle). Paula can compel the seller to complete. She can also claim damages for any additional loss. The deposit is recoverable if she prefers to sue for damages instead.",topic:["Exclusion Clauses"]},
+  {difficulty:"Medium",scenario:"An agency agreement between Mark and his agent states the agent receives 15% commission on 'all deals introduced by the agent.' The agent introduces a client, but Mark directly negotiates and concludes the deal himself six months later. The agent claims 15% commission.",contract:`AGENCY AGREEMENT
+
+Agent: Premier Talent Ltd
+Principal: Mark Davies
+
+3. COMMISSION: The Agent shall receive 15% of the
+   contract value of all deals introduced by the
+   Agent to the Principal.
+
+[Agent introduced client XYZ Corp — October 2025.
+Mark negotiated directly with XYZ Corp from
+November 2025. Deal signed April 2026 — value
+£120,000. No further involvement by Agent.]`,options:["No — the agent did not conclude the deal so no commission is due.","Yes — the agent introduced the client; the 'effective cause' test means the introduction earns the commission if it led to the deal.","No — six months is too long a gap for the introduction to be the effective cause.","Yes — but only 7.5% (half rate) as the agent did not conclude the deal."],answer:1,explanation:"The 'effective cause' test applies to agency commissions — Millar Son & Co v Radford [1903]. If the agent's introduction was the effective cause of the eventual transaction, commission is earned even if the principal concluded the deal directly. The introduction of XYZ Corp, leading directly to a deal with XYZ Corp, makes the agent the effective cause. Mark owes the full 15% (£18,000).",topic:["Construction"]},
+  {difficulty:"Medium",scenario:"A restaurant includes a clause in its booking confirmation: 'A £50 no-show fee will be charged if you cancel within 24 hours or fail to attend.' A customer books, forgets, and does not cancel. The restaurant charges £50. The customer disputes the charge.",contract:`RESERVATION CONFIRMATION — La Maison
+
+Guest: Mr Thompson   Date: 14 March 2026
+Party size: 4   Time: 7:30pm
+
+CANCELLATION POLICY (shown on booking page and
+confirmed by email):
+
+"Cancellations made less than 24 hours before the
+reservation, or failure to attend without notice,
+will incur a £50 no-show charge to your saved
+card."
+
+[Customer acknowledged policy on booking.]`,options:["The customer — a no-show charge is always an unenforceable penalty.","The restaurant — the £50 is a valid pre-estimate of loss (wasted table, lost covers) and is enforceable.","The customer — the restaurant cannot charge a card without further consent.","The restaurant — but only if it can prove it lost exactly £50."],answer:1,explanation:"Applying Cavendish Square [2015]: the clause is not a penalty if it reflects a legitimate interest (lost revenue from empty table, wasted food preparation). £50 for a table for four is a reasonable pre-estimate. The customer acknowledged the policy at booking — incorporation is not in issue. The charge is enforceable.",topic:["Employment"]},
+  {difficulty:"Medium",scenario:"A freelance web developer delivers a website to a client. The client refuses to pay the final £3,000 invoice, claiming the website 'doesn't look right.' The contract required delivery of 'a functional website matching the approved design mockups.' The developer argues they delivered exactly what was specified.",contract:`FREELANCE WEB DEVELOPMENT CONTRACT
+
+Developer: Anna Chen   Client: BrightTech Ltd
+Total fee: £9,000 (paid in three instalments)
+Final instalment: £3,000 on delivery
+
+4. DELIVERABLES: Developer shall deliver a functional
+   website matching the design mockups approved by
+   the Client on 5 January 2026 (attached as Annex 1).
+
+[Client approved mockups in writing January 2026.
+Website delivered March 2026 matching mockups.
+Client now says it "doesn't look right" with no
+specific complaint about the mockup specifications.]`,options:["BrightTech — they are not happy with the result so they need not pay.","Anna — she delivered exactly what was contractually specified; the client must pay.","BrightTech — the developer should have checked the client was satisfied before delivery.","Anna — but she must fix the issues first before claiming the final payment."],answer:1,explanation:"Where a contractor delivers precisely what was specified in the contract, the employer cannot withhold payment because they are subjectively dissatisfied. The contract required a 'functional website matching the approved mockups' — that was delivered. BrightTech approved the mockups. 'Doesn't look right' without reference to any contractual specification is not a valid reason to withhold payment. Anna can sue for the £3,000.",topic:["Leases"]},
+  {difficulty:"Medium",scenario:"A landlord wants to increase rent mid-tenancy outside any review mechanism. He sends the tenant a letter stating the new rent and demands payment. The tenant ignores it and pays the old rent. Who is right?",contract:`ASSURED SHORTHOLD TENANCY
+
+Landlord: Mr. Patel   Tenant: Ms. Garcia
+Term: 12 months from 1 January 2026
+Monthly rent: £1,200
+
+3. RENT REVIEW: No rent review mechanism is
+   included in this agreement.
+4. VARIATION: This agreement may only be varied
+   by written agreement signed by both parties.`,options:["The landlord — he can increase rent at any time by giving written notice.","The tenant — the landlord cannot unilaterally increase rent mid-tenancy; the contractual rent remains £1,200.","The landlord — the Landlord and Tenant Act 1988 gives landlords authority to review rent annually.","The tenant — but only if she has lived there for more than 6 months."],answer:1,explanation:"A landlord cannot unilaterally vary the terms of an existing tenancy agreement including rent — the variation clause requires both parties' written agreement. The contractual rent remains £1,200. For regulated tenancies the landlord can only increase rent at renewal, or by serving a statutory s.13 notice (Housing Act 1988) proposing a new rent which the tenant can challenge at the First-tier Tribunal. A letter alone is insufficient.",topic:["Indemnities"]},
+  {difficulty:"Hard",scenario:"TechCorp signs a contract with DataVault for cloud storage. An 'exclusive remedies' clause limits TechCorp to a credit of fees paid in the event of any service failure. DataVault suffers a catastrophic breach — all TechCorp data is permanently lost, causing £4m in losses. TechCorp sues for full damages.",contract:`CLOUD SERVICES AGREEMENT — Clause 14:
+
+EXCLUSIVE REMEDY: In the event of any service
+failure, DataVault's entire liability shall be
+limited to a credit equal to the fees paid by
+the Customer in the calendar month in which
+the failure occurred.
+
+This constitutes the Customer's sole and
+exclusive remedy for any service failure
+howsoever arising.
+
+[Monthly fees: £2,000. Total data lost
+permanently. TechCorp loss: £4m.]`,options:["TechCorp — a £2,000 credit against £4m loss is automatically unreasonable under UCTA 1977.","DataVault — commercial parties freely agreed this limitation; courts will not interfere.","TechCorp — UCTA 1977 s.11 reasonableness test applies; a £2,000 credit against £4m loss on a mission-critical data service is likely to fail.","DataVault — the clause was incorporated; TechCorp is bound."],answer:2,explanation:"UCTA 1977 s.11 + Schedule 2: reasonableness assessed at contracting. St Albans v ICL [1996]: caps disproportionate to the risk on mission-critical systems fail reasonableness. A £2,000 monthly credit for permanent loss of all data — especially where data cannot be replaced — is almost certainly unreasonable. The clause is likely void and TechCorp can recover full damages.",topic:["Third Parties"]},
+  {difficulty:"Hard",scenario:"A contract is signed by both parties on 1 March. On 5 March, before any performance, Party A purports to rescind the contract claiming there was a mutual mistake. Party B says there was no mistake and insists on performance. Who decides?",contract:`COMMERCIAL AGREEMENT
+
+Executed: 1 March 2026
+
+SUBJECT MATTER: Sale of manufacturing equipment
+(listed in Schedule 1)
+
+Price: £450,000
+
+[On 5 March 2026, Party A alleges both parties
+mistakenly believed the equipment was in
+working order. Expert report commissioned
+after signing suggests 30% of machinery
+requires significant repair.]`,options:["Party A — any mutual mistake as to quality allows rescission as of right.","Party B — mistake as to quality does not void a contract at common law; the contract stands.","Party A — the Misrepresentation Act 1967 allows rescission for any false belief.","Party B — but Party A may be able to renegotiate the price."],answer:1,explanation:"Mistake as to quality (res extans — the thing exists but has different qualities) does not void a contract at common law — Bell v Lever Brothers [1932]. The doctrine of common mistake only applies where the mistake goes to the very root of the contract (e.g. res extincta — the thing does not exist). Equipment that needs repair still exists and has value. The contract stands. Party A's remedy, if any, lies in misrepresentation (if a false statement was made) not mistake.",topic:["Settlement"]},
+  {difficulty:"Hard",scenario:"An employment contract contains a post-termination non-solicitation clause: 'The employee shall not solicit any customer of the company with whom she had contact during the final 12 months of employment, for a period of 12 months post-termination.' The employee is made redundant and contacts former clients. The employer seeks an injunction.",contract:`EMPLOYMENT CONTRACT — Clause 19:
+
+POST-TERMINATION RESTRICTIONS:
+
+19.1 Non-solicitation: For a period of 12 months
+     following termination of employment (for any
+     reason), the Employee shall not directly or
+     indirectly solicit or approach any Customer
+     of the Company with whom the Employee had
+     material contact during the final 12 months
+     of employment.
+
+[Employee had contact with approx. 25 clients.
+Made redundant — not dismissed for cause.]`,options:["The employer — the clause is a standard restraint and is clearly enforceable.","The employee — post-termination restrictions are always void when the employee is made redundant.","The employer — the clause is likely enforceable as it is limited in time, geographic scope implicit, and targets only clients the employee actually dealt with.","The employee — 12 months non-solicitation is excessive and disproportionate."],answer:2,explanation:"Post-termination restrictions are restraints of trade — valid if they protect a legitimate interest (customer connections, confidential information) and go no further than reasonably necessary. A 12-month non-solicitation limited to clients the employee personally dealt with is generally considered reasonable and proportionate — Fitch v Dewes [1921]; Austin Knight v Hinds [1994]. Redundancy does not release the employee from post-termination covenants unless the contract says otherwise — Rock Refrigeration v Jones [1997].",topic:["Jurisdiction"]},
+  {difficulty:"Hard",scenario:"A software contract states: 'The Developer warrants that the software will perform in accordance with the specification.' The software works as specified but the specification itself was inadequate — it omitted a critical business function. The client claims breach of warranty.",contract:`SOFTWARE DEVELOPMENT CONTRACT
+
+Clause 7 — WARRANTIES:
+The Developer warrants that the Software will
+perform materially in accordance with the
+Functional Specification (Schedule 2) for
+a period of 12 months from Acceptance.
+
+[Schedule 2 is a detailed 40-page specification
+prepared by the Client. The omitted feature
+(automated reporting) was never included in
+Schedule 2 but was assumed by the Client.]`,options:["The developer — they delivered exactly what the specification required; no breach.","The client — the developer should have identified the gap in the specification.","The developer — but only if they can prove the Client approved Schedule 2.","The client — implied terms require software to be fit for purpose regardless of specification."],answer:0,explanation:"The warranty is limited to performance in accordance with the Functional Specification. If the specification omitted the automated reporting feature and the developer delivered the specified software, there is no breach of that warranty. The client drafted Schedule 2 — they bear the risk of its adequacy. Implied fitness for purpose may arise under SGA 1979 / CRA 2015 in consumer contracts but this is a commercial B2B agreement where the specification governs.",topic:["IP & Licensing"]},
+  {difficulty:"Hard",scenario:"A joint venture agreement contains a deadlock provision: 'If the board cannot reach a unanimous decision, either party may serve a shoot-out notice requiring the other to either buy their shares or sell their shares at a stated price.' Party A serves the notice at £5m. Party B says the mechanism was only intended for operational disputes, not financial ones.",contract:`JOINT VENTURE AGREEMENT — Clause 34:
+DEADLOCK RESOLUTION — SHOOT-OUT MECHANISM:
+
+If the Board of the JV Company fails to reach
+a unanimous decision on any matter, either
+Shareholder may serve a Deadlock Notice on
+the other specifying a price per share ("the
+Stated Price") at which the Serving Party is
+willing either to purchase all of the other
+Shareholder's shares or to sell all of its
+own shares to the other Shareholder.
+
+[Deadlock arose over proposed acquisition.
+Party A served notice at £5m per share.]`,options:["Party B — the mechanism was not intended for financial disputes; it should be limited by implication.","Party A — the clause says 'any matter' and is not limited; the mechanism operates as drafted.","Party B — shoot-out mechanisms require both parties to consent before being triggered.","Party A — but only after mediation has been attempted."],answer:1,explanation:"The clause is clear — 'any matter' is unrestricted language. English courts give effect to clear commercial drafting between sophisticated parties: Arnold v Britton [2015]. Courts will not imply limitations into commercial contracts where the language is unambiguous. Party B's argument that the clause was 'only intended' for operational disputes fails — if that was the intention it should have been drafted that way. The shoot-out mechanism operates as served.",topic:["Company Law"]},
+  {difficulty:"Hard",scenario:"A distribution agreement grants an 'exclusive' distribution right in the UK. The manufacturer then sells directly to a large UK retailer via its website. The distributor claims breach. The manufacturer says online sales are a separate channel.",contract:`DISTRIBUTION AGREEMENT — Clause 3:
+
+EXCLUSIVITY: The Manufacturer hereby grants
+to the Distributor the exclusive right to
+distribute and sell the Products within the
+United Kingdom. The Manufacturer shall not,
+during the term, sell the Products directly
+or indirectly to any person within the
+United Kingdom other than through the Distributor.
+
+[Manufacturer launched a UK-facing website
+selling directly. Annual online sales: £800,000.]`,options:["The manufacturer — online sales are a different channel not covered by the agreement.","The distributor — the clause is clear; sales 'directly or indirectly to any person within the United Kingdom' includes online sales.","The manufacturer — the agreement pre-dates e-commerce and cannot apply to online channels.","The distributor — but they must prove they could have made those same sales."],answer:1,explanation:"The clause prohibits sales 'directly or indirectly to any person within the United Kingdom' — this language plainly captures online direct sales to UK customers. Arnold v Britton [2015]: clear unambiguous language is given its natural meaning. The age of the agreement is irrelevant — the obligation is absolute. The distributor has a clear breach of contract claim for lost profits and/or an injunction to restrain further direct sales.",topic:["Remedies"]},
+  {difficulty:"Hard",scenario:"A share purchase agreement contains a locked box mechanism fixing the purchase price by reference to accounts at a specific date. Post-completion, the buyer discovers the seller made an unauthorised cash payment ('leakage') from the target company between the locked box date and completion.",contract:`SHARE PURCHASE AGREEMENT — Locked Box Mechanism
+
+LOCKED BOX DATE: 31 December 2025
+COMPLETION DATE: 28 February 2026
+
+Clause 6 — PERMITTED LEAKAGE: The Seller
+warrants that no payment has been made from
+the Target Company between the Locked Box Date
+and Completion other than Permitted Leakage
+as listed in Schedule 7.
+
+[Undisclosed payment of £180,000 made to a
+Seller-connected company on 15 January 2026.
+Not listed in Schedule 7.]`,options:["The buyer has no claim — they accepted the locked box price.","The seller — a post-completion warranty claim requires evidence of fraud.","The buyer — the unauthorised payment is 'leakage' in breach of the locked box warranty; the seller must repay £180,000.","The buyer — but only if they can prove they would have paid less had they known."],answer:2,explanation:"A locked box mechanism works precisely because the seller warrants no unauthorised payments ('leakage') are made between the locked box date and completion. An undisclosed payment to a Seller-connected company is classic unauthorised leakage — in direct breach of the warranty. The buyer is entitled to recover the £180,000 as a breach of warranty claim. This is a pound-for-pound indemnity-style recovery; the buyer does not need to prove general loss.",topic:["M&A Warranties"]},
+  {difficulty:"Expert",scenario:"AlphaCo's breach causes BetaCorp to lose a disclosed £2m third-party contract. Clause 18 excludes 'indirect or consequential loss.' AlphaCo relies on the clause.",contract:`SERVICES AGREEMENT — Clause 18:
+
+LIMITATION OF LIABILITY: Neither party shall be
+liable for any indirect, consequential, special
+or punitive loss or damage, including loss of
+profit, loss of revenue or loss of anticipated
+savings, howsoever arising.
+
+[Pre-contract email from BetaCorp:
+"Note: our £2m Centrix contract depends
+entirely on your timely platform delivery."]`,options:["AlphaCo — the exclusion covers all indirect loss regardless of prior knowledge.","BetaCorp — disclosed special circumstance loss may be direct loss under Hadley limb one; clause 18 may not exclude it.","BetaCorp — exclusion clauses in B2B contracts are always subject to UCTA reasonableness.","AlphaCo — commercial parties' negotiated clauses are never disturbed."],answer:1,explanation:"Hadley v Baxendale [1854] limb two: special circumstance losses recoverable only if in reasonable contemplation. But actually communicated losses may be re-characterised as direct — Supershield v Siemens [2010]. BetaCorp's pre-contract email put AlphaCo on notice. A 'consequential loss' exclusion may not capture losses that were the direct foreseeable result of breach once specifically communicated.",topic:["Notices"]},
+  {difficulty:"Expert",scenario:"A business sale non-compete prevents the seller operating in the same industry for 10 years across all of Europe.",contract:`SHARE PURCHASE AGREEMENT — Schedule 5:
+
+POST-COMPLETION RESTRICTIONS:
+
+The Seller undertakes that for a period of TEN (10)
+YEARS from Completion, the Seller shall not, whether
+directly or indirectly, carry on, be engaged in,
+or have any financial interest in any business
+which competes with the Business anywhere in EUROPE.
+
+The parties acknowledge the restrictions are
+reasonable and necessary to protect the Buyer's
+investment in the goodwill of the Business.`,options:["The buyer — freely negotiated restraints between sophisticated parties are always enforceable.","The seller — any non-compete in a business sale is void.","The seller — the clause likely exceeds what is reasonably necessary; courts will not rewrite it.","The buyer — the clause is valid under EU competition law."],answer:2,explanation:"Restraint of trade — Nordenfelt v Maxim Nordenfelt [1894]. Must go no further than reasonably necessary to protect legitimate interests. 10 years pan-Europe is almost certainly excessive. English courts will not rewrite an overly wide clause — they strike it entirely unless blue-pencillable.",topic:["Consumer Law"]},
+  {difficulty:"Expert",scenario:"An anti-oral-variation clause requires all changes to be in writing signed by both parties. A director orally agrees a price reduction. Supplier denies it.",contract:`SUPPLY FRAMEWORK AGREEMENT — Clause 29:
+
+NO ORAL MODIFICATION: This Agreement may only
+be varied or amended by a written instrument
+signed by duly authorised representatives of
+both parties. No oral statement, course of
+dealing, or conduct shall constitute a variation
+of this Agreement.
+
+[Alleged oral agreement between MDs at a lunch
+meeting — no written record, no email follow-up.]`,options:["Yes — oral agreements between directors override written terms.","No — Rock Advertising v MWB Business Exchange [2018] confirms such clauses are binding.","Yes — the entire agreement clause only prevents prior representations.","No — only if the NOM clause was itself in writing."],answer:1,explanation:"Rock Advertising v MWB [2018] UKSC 24: a 'no oral modification' clause is effective. The oral price reduction is not binding. Parties must follow the contractually agreed method of variation.",topic:["Consumer Law"]},
+  {difficulty:"Expert",scenario:"After signing a JV agreement induced by fraud, the innocent party continues trading for 18 months after discovering the fraud, then seeks rescission.",contract:`JOINT VENTURE AGREEMENT
+
+TIMELINE:
+- Agreement signed: January 2024
+- Fraud discovered by Party X: March 2024
+- Party X continues trading and takes distributions:
+  March 2024 — September 2025
+- Party X seeks rescission: October 2025`,options:["No — rescission for fraud is always available regardless of affirmation.","Yes — X's affirmation after discovering the fraud bars rescission; damages only under MA 1967 s.2(1).","No — only third-party fraud bars rescission.","Yes — but only if restitution in integrum is impossible."],answer:1,explanation:"Rescission is lost by affirmation — Long v Lloyd [1958]. 18 months of trading and taking distributions after discovery is unequivocal affirmation. X's remedy is now confined to damages under Misrepresentation Act 1967 s.2(1).",topic:["Intention"]},
+  {difficulty:"Expert",scenario:"A mediation clause is stated as a condition precedent to litigation. One party immediately issues court proceedings. The other applies for a stay.",contract:`COMMERCIAL SERVICES AGREEMENT — Clause 22:
+
+DISPUTE RESOLUTION: In the event of any dispute
+arising out of or in connection with this Agreement,
+the parties SHALL first submit the dispute to
+mediation administered by CEDR before either party
+commences arbitration or litigation proceedings.
+Compliance with this clause is a CONDITION PRECEDENT
+to the commencement of any legal proceedings.`,options:["No — mediation clauses are unenforceable agreements to agree.","Yes — following Ohpen Operations v Invesco [2019], a clear mandatory ADR clause will be enforced by a stay.","No — the clause merely encourages mediation.","Yes — but only if it names a specific mediator."],answer:1,explanation:"Ohpen Operations v Invesco [2019] EWHC 2246: English courts enforce clear mandatory ADR clauses as conditions precedent by granting a stay. 'SHALL... CONDITION PRECEDENT' is mandatory language. Failure to mediate may attract costs penalties — PGF II SA v OMFS [2013].",topic:["Offer & Acceptance"]},
+  {difficulty:"Expert",scenario:"A developer's liability cap is set at fees paid in the preceding 12 months (£50,000). A defective platform causes £3m loss. The client argues the cap is unreasonable.",contract:`SOFTWARE DEVELOPMENT AGREEMENT — Clause 15:
+
+LIMITATION OF LIABILITY:
+The Developer's total aggregate liability shall
+not exceed the total Fees paid in the twelve (12)
+months immediately preceding the event giving
+rise to the claim.
+
+[Total fees paid: £50,000. Platform served 200,000
+users. No insurance requirement placed on Client.]`,options:["The client — a cap of £50,000 against £3m loss is automatically unreasonable.","The developer — commercial parties can agree liability caps freely.","It depends — UCTA 1977 s.11 reasonableness test applies; factors include insurance, bargaining strength, and whether cap was known.","The client — liability caps in tech contracts are void under the Computer Misuse Act."],answer:2,explanation:"UCTA 1977 s.11 + Schedule 2: reasonableness assessed at contracting, not hindsight. St Albans v ICL [1996]: caps disproportionate to risk on mission-critical systems fail reasonableness. A £50k cap on a platform serving 200,000 users, with no insurance requirement placed on the client, may well fail — but it is not automatic.",topic:["Formalities"]},
+  {difficulty:"Expert",scenario:"A construction pay-when-paid clause operates when the upstream employer becomes insolvent. The sub-contractor demands payment regardless.",contract:`SUBCONTRACT AGREEMENT — Clause 19:
+
+PAY-WHEN-PAID: Payment to the Sub-Contractor
+shall only become due when and to the extent
+that the Main Contractor has received payment
+from the Employer in respect of the Sub-Contract
+Works.
+
+[The Employer entered administration on
+3 February 2026 without having paid the
+Main Contractor.]`,options:["Yes — pay-when-paid clauses are freely negotiated and fully effective.","No — pay-when-paid clauses are void under HGCRA 1996 s.113, except where the upstream party is insolvent.","No — the clause is always void in construction contracts.","Yes — but the sub-contractor can claim directly against the insolvent employer."],answer:1,explanation:"HGCRA 1996 s.113 renders pay-when-paid clauses ineffective — EXCEPT where the reason for non-payment upstream is the insolvency of the paying party. Here the employer is insolvent, triggering the s.113 exception. The clause is effective. The main contractor is not obliged to pay until it receives funds.",topic:["Misrepresentation"]},
+  {difficulty:"Expert",scenario:"An executive's garden leave clause allows 12 months. The employer seeks a full injunction. The employee argues 6 months suffices.",contract:`EXECUTIVE SERVICE AGREEMENT — Clause 18:
+
+GARDEN LEAVE: The Company may require the
+Executive to spend all or part of the notice
+period on Garden Leave.
+
+Clause 19 — POST-TERMINATION RESTRICTIONS:
+Non-solicitation and non-compete: 12 months
+
+[Executive managed a £500m fund with 40 key
+client relationships built over 3 years.]`,options:["The employer — garden leave clauses are always enforceable for their full stated term.","The employee — garden leave clauses are void if longer than 6 months.","It depends — courts enforce garden leave only to the extent necessary; may limit to shorter period.","The employer — an injunction is available as of right once breach is established."],answer:2,explanation:"GFI Group v Eaglestone [1994]: garden leave is a restraint of trade — courts grant injunctions only to the extent necessary to protect legitimate interests. For a £500m fund manager with 40 key relationships, 12 months may be justified. But courts may limit injunctions where a shorter period suffices. Injunctions are discretionary.",topic:["Specific Performance"]},
+  {difficulty:"Expert",scenario:"A commercial lease break clause requires the premises to be returned 'in full repair and condition.' The tenant has a minor scuff mark on one wall. The landlord refuses to accept the break.",contract:`COMMERCIAL LEASE — Clause 28: BREAK OPTION
+
+The Tenant may determine this Lease on the Break
+Date provided that:
+(a) there are no arrears of rent; AND
+(b) the Premises are returned in full repair
+    and decorative condition.
+
+[Tenant served notice. Rent fully paid. One scuff
+mark (15cm x 3cm) found on corridor wall.]`,options:["No — minor defects do not invalidate a break clause.","Yes — break clause conditions are strictly construed; any failure, however trivial, prevents the break operating.","No — the Leasehold Reform Act allows tenants to break at will.","Yes — but only if the defect materially affects property value."],answer:1,explanation:"Sirius International Insurance v FAI [2004]; Avocet Industrial Estates v Merol [2011]: break clause conditions are strictly construed — even trivial breaches are fatal. The tenant must comply perfectly. A scuff mark means condition (b) is unsatisfied. The break does not operate; the tenant is bound by the full lease term.",topic:["Agency"]},
+  {difficulty:"Expert",scenario:"A business sale indemnity covers 'all losses arising from any pre-completion tax liability.' HMRC raises a pre-completion assessment with penalties and interest. The seller argues only the core tax is covered.",contract:`SHARE PURCHASE AGREEMENT — Schedule 6: TAX COVENANT
+
+2.1 The Seller shall pay to the Buyer an amount
+    equal to any Tax Liability arising in respect
+    of income earned on or before Completion.
+
+2.2 "Tax Liability" means any liability to make
+    a payment of Tax AND shall include all related
+    interest, penalties, surcharges and costs
+    arising from or connected to such liability.
+
+[HMRC: £180,000 tax + £42,000 interest +
+£28,000 penalties = £250,000 total]`,options:["The seller — penalties and interest are legally distinct from tax.","The buyer — 'all losses arising from' plus clause 2.2's express inclusion covers the full £250,000.","The seller — indemnities are construed contra proferentem against the buyer.","The buyer — only if the penalties were incurred after Completion."],answer:1,explanation:"Clause 2.2 expressly includes 'all related interest, penalties, surcharges and costs.' This is not ambiguous — no contra proferentem needed. Canada Steamship Lines v R [1952] applies to exclusion clauses; indemnities are construed purposively and widely when language supports it. The full £250,000 is recoverable.",topic:["Liquidated Damages"]},
+  {difficulty:"Expert",scenario:"A freight contract's Himalaya clause extends the carrier's limitation to stevedores. The cargo owner sues stevedores in tort. Stevedores invoke the clause.",contract:`BILL OF LADING — Clause 17: HIMALAYA CLAUSE
+
+No servant, agent, sub-contractor or independent
+contractor of the Carrier, including stevedores
+and port operators, shall in any circumstances be
+under any liability to the Merchant for loss or
+damage to the Cargo. Any such person shall be
+entitled to avail themselves of all defences and
+limitations available to the Carrier under this
+Bill of Lading.`,options:["The cargo owner — only parties to a contract can rely on its terms.","The stevedores — Contracts (Rights of Third Parties) Act 1999 allows enforcement of terms conferring a benefit on identified third parties.","The cargo owner — the Himalaya clause is void as contrary to public policy.","The stevedores — the 1999 Act allows enforcement even without express identification."],answer:1,explanation:"Contracts (Rights of Third Parties) Act 1999 s.1(1)(b): a third party may enforce a term if the contract purports to confer a benefit on them. Clause 17 expressly names stevedores — they can rely on the limitation. This reverses the common law rule in Scruttons v Midland Silicones [1962].",topic:["Services"]},
+  {difficulty:"Expert",scenario:"A settlement agreement releases 'all claims known or unknown.' Six months later, Company A discovers pre-settlement fraud by Company B that was actively concealed.",contract:`SETTLEMENT AND RELEASE AGREEMENT
+
+GENERAL RELEASE: Each party releases and forever
+discharges the other from all actions, claims,
+and liabilities, whether known or unknown,
+arising out of or related to the commercial
+relationship between the parties up to the
+date of this Agreement.
+
+[The fraud pre-dates the Agreement. Company B's
+CFO knew of it. Company A's solicitors did not
+investigate further before signing.]`,options:["Company B — the release covers unknown claims and is binding.","Company A — a general release does not protect a party from consequences of actively concealed fraud.","Company B — settlement agreements are always final.","Company A — general releases are void under MA 1967 if a party had superior knowledge."],answer:1,explanation:"Bank of Credit and Commerce International v Ali [2001]: general releases are broadly construed but courts will not allow a party to shelter fraud behind a wide release. A release obtained while actively concealing material facts may be voidable for fraudulent misrepresentation. Company A can seek to set it aside.",topic:["Leases"]},
+  {difficulty:"Expert",scenario:"Post-Brexit, one party commences French proceedings despite an exclusive English jurisdiction clause. The English party applies for an anti-suit injunction.",contract:`DISTRIBUTION AGREEMENT — Clause 34:
+
+GOVERNING LAW AND JURISDICTION: This Agreement
+shall be governed by English law. The parties
+irrevocably submit to the EXCLUSIVE jurisdiction
+of the courts of England and Wales.
+
+[Party A commenced proceedings in the Paris
+Commercial Court on 4 January 2026.]`,options:["The French party — post-Brexit English courts cannot issue anti-suit injunctions against EU proceedings.","The English party — post-Brexit, English courts have recovered power to grant anti-suit injunctions against EU proceedings.","The French party — anti-suit injunctions against EU courts violate EU law regardless of Brexit.","The English party — anti-suit injunctions are always available."],answer:1,explanation:"Pre-Brexit, Turner v Grovit [2004] ECJ prevented English anti-suit injunctions against EU proceedings. Post-Brexit, the UK is no longer bound by Brussels Recast Regulation. UniCredit Bank v RusChemAlliance [2023] confirms English courts can now grant anti-suit injunctions to enforce English exclusive jurisdiction clauses.",topic:["Exclusion Clauses"]},
+  {difficulty:"Expert",scenario:"A software licence permits 'internal business purposes only.' A consultancy uses the software to generate commercial client deliverables.",contract:`SOFTWARE LICENCE AGREEMENT — Clause 3:
+
+PERMITTED USE: The Licensee is granted a licence
+to use the Software solely for its own internal
+business purposes. The Licensee shall not:
+(a) sub-licence, resell or transfer the Software;
+(b) use the Software to provide services to
+    third parties; or
+(c) use the Software in any service bureau
+    arrangement.
+
+[The Licensee used the Software to generate
+analysis reports delivered to 15 external
+clients under paid engagements.]`,options:["The client — any use within normal business operations is internal use.","The licensor — using licensed software to generate commercial deliverables for third parties breaches the internal use restriction.","The client — software licences are construed contra proferentem against the licensor.","The licensor — any commercial use requires an enterprise licence."],answer:1,explanation:"'Internal business purposes' means use within the licensee's own organisation — not producing commercial outputs for third parties. Sub-clause (b) and (c) make this explicit. The licensor has a strong breach of contract claim.",topic:["Mistake"]},
+  {difficulty:"Expert",scenario:"A company director signs a £800,000 contract despite having internal authority only up to £500,000. The company seeks to void the contract.",contract:`BOARD RESOLUTION (internal, not shown to other party):
+
+"The Board resolves that the Managing Director shall
+have authority to execute contracts up to a value
+of £500,000. Contracts exceeding this value require
+a full Board resolution."
+
+[The MD told the other party: "I have full authority."
+The other party did not request a Board resolution.]`,options:["Yes — third parties are deemed to know a director's limitations from the articles.","No — Companies Act 2006 s.40 protects third parties dealing in good faith; the transaction is valid.","Yes — contracts exceeding a director's actual authority are automatically void.","No — but only if the third party obtained a board resolution before contracting."],answer:1,explanation:"Companies Act 2006 s.40: in favour of a person dealing with a company in good faith, the board's power to bind the company is deemed free of any constitutional limitation. The company is bound. The MD may face internal liability but the contract stands.",topic:["Employment"]},
+  {difficulty:"Expert",scenario:"A contract has an 'exclusive remedies' clause barring injunctive relief. One party threatens immediate disclosure of confidential information to a competitor. The other seeks an urgent injunction.",contract:`COMMERCIAL AGREEMENT — Clause 21:
+
+EXCLUSIVE REMEDIES: The parties agree that damages
+shall be the sole and exclusive remedy available
+for any breach of this Agreement. Neither party
+shall seek injunctive or equitable relief.
+
+Clause 14 — CONFIDENTIALITY: Each party undertakes
+to keep all Confidential Information strictly
+confidential and not disclose to any third party.
+
+[Party A has threatened to send Party B's client
+list and pricing to their main competitor unless
+settled by 5pm today.]`,options:["No — the parties excluded equitable relief; courts must respect commercial bargains.","Yes — courts retain inherent jurisdiction to grant injunctions to prevent irreparable harm; exclusive remedies clauses cannot oust equity entirely where damages are inadequate.","No — but the innocent party can claim enhanced damages in lieu.","Yes — equitable remedies can never be excluded by contract."],answer:1,explanation:"While exclusive remedies clauses are generally upheld, courts retain inherent jurisdiction to prevent irreparable harm — especially where a confidentiality breach is imminent and irreversible. Where damages are manifestly inadequate (client list shared cannot be undone), emergency interim relief is likely available despite the clause.",topic:["Software"]},
+  {difficulty:"Expert",scenario:"In a share purchase, a warranty states 'no undisclosed material liabilities.' A controller knew of a large liability but did not tell the seller's solicitors. Post-completion the liability emerges.",contract:`SHARE PURCHASE AGREEMENT — Clause 7.1:
+
+SELLER'S WARRANTIES: The Seller warrants that as
+at Completion there are no material liabilities
+of the Company, actual or contingent, which have
+not been Disclosed.
+
+[The Company's Financial Controller knew of a
+£2.1m contingent liability from a supplier dispute.
+She did not mention it to the Seller's solicitors.
+The Seller personally was unaware.]`,options:["The seller — the controller's knowledge is not attributable to the company for warranty purposes.","The buyer — the warranty was breached; the controller's knowledge is attributable to the company regardless of the seller's personal ignorance.","The seller — the buyer had a duty to conduct full due diligence.","The buyer — but only if the controller was a board director."],answer:1,explanation:"A warranty is a promise as to a state of facts. Meridian Global Funds v Securities Commission [1995]: knowledge of a key employee acting within their authority is attributable to the company. The warranty was false. The seller cannot escape by pointing to internal communication failures.",topic:["Joint Venture"]},
+  {difficulty:"Expert",scenario:"A party gives notice to terminate by email to a general inbox. The contract requires 'recorded post to the registered office.' The receiving party says the notice is invalid.",contract:`COMMERCIAL SERVICES AGREEMENT — Clause 27:
+
+NOTICES: Any notice to be given under this
+Agreement shall be delivered by recorded postal
+delivery to the registered office of the receiving
+party. No other method of delivery shall constitute
+valid notice for the purposes of this Agreement.
+
+[Email sent to: info@betacorp.com on 1 March 2026.
+The registered office is at 14 City Road, London.
+No recorded post was sent.]`,options:["Yes — email is effective; the recipient clearly received it.","No — where a contract specifies an exclusive notice method, strict compliance is required; the email is invalid.","Yes — notice clauses are directory not mandatory.","No — but the party can re-serve from the date of the email."],answer:1,explanation:"Notice clauses are strictly construed — Mannai Investment Co v Eagle Star [1997]. Where a contract specifies an exclusive method, that method must be followed precisely. The email is invalid. The party must re-serve by recorded post — and the notice period runs only from valid re-service, not from the original email.",topic:["M&A"]},
+
+  // ── 20 ADDITIONAL NEW CASES ───────────────────────────────────────────────
+  {difficulty:"Easy",scenario:"Tom agrees to paint his neighbour's fence for free as a favour. Halfway through, he demands £200 to finish. The neighbour refuses. Can Tom enforce this demand?",contract:`TEXT MESSAGES:
+
+Tom: "I'll paint your fence this weekend — no charge,
+     happy to help"
+Neighbour: "That's so kind, thank you!"
+[Tom paints half the fence then texts:]
+Tom: "Actually I want £200 to finish the job"`,options:["Yes — Tom is entitled to payment for work he has done.","No — Tom made a gratuitous promise; there was no consideration for any payment, and he cannot introduce a price mid-performance.","Yes — quantum meruit entitles Tom to a reasonable price for work done.","No — but Tom can stop painting and leave it half-done."],answer:1,explanation:"Tom's original promise was gratuitous — he offered to paint for free. He cannot unilaterally introduce a payment term mid-performance. There was no consideration for the neighbour paying £200. Quantum meruit applies where there is a reasonable expectation of payment — here there was an explicit agreement it was free. Tom has no legal entitlement to the £200.",topic:["Distribution"]},
+  {difficulty:"Easy",scenario:"A consumer buys a laptop online on 2 January for £699. It works perfectly. On 20 January she decides she simply doesn't like it and wants to return it for a full refund. The retailer says no. Is she entitled to a refund?",contract:`ONLINE RETAILER — ORDER CONFIRMATION
+
+Order date: 2 January 2026
+Item: Laptop Model X200 — £699
+Delivery: 5 January 2026
+
+Returns policy: "Items may be returned within 30 days
+of delivery for any reason for a full refund under
+the Consumer Contracts Regulations."`,options:["No — she has used the laptop and it works fine; no refund is due.","Yes — under the Consumer Contracts (Information, Cancellation and Additional Charges) Regulations 2013 she has 14 days from delivery to cancel an online purchase for any reason.","No — the 14-day cooling-off period only applies to defective goods.","Yes — but only as a credit note, not a full cash refund."],answer:1,explanation:"The Consumer Contracts Regulations 2013 implement the EU Consumer Rights Directive (now retained in UK law). For online/distance contracts, consumers have an unconditional right to cancel within 14 days of receiving the goods (no reason required) and receive a full refund. 20 January is within 14 days of 5 January delivery. She is entitled to a full refund.",topic:["M&A"]},
+  {difficulty:"Medium",scenario:"A cleaning company's standard contract contains: 'Our liability for any damage caused during cleaning shall not exceed £100.' A cleaner breaks an antique vase worth £4,000. The customer claims £4,000.",contract:`SPARKLE CLEAN LTD — SERVICE CONTRACT
+
+LIABILITY CLAUSE:
+In the event of any damage caused by our staff
+during the provision of cleaning services, our
+total liability shall not exceed ONE HUNDRED
+POUNDS (£100).
+
+[Antique vase broken during cleaning.
+Valued at £4,000. Customer is a consumer,
+not a business.]`,options:["The company — the liability cap was in the contract and is binding.","The customer — under CRA 2015, a consumer contract term limiting liability for damage to property caused by the service provider is subject to a fairness test; £100 against £4,000 damage is likely unfair.","The company — the customer should have insured the vase.","The customer — but only if she can prove the cleaner was negligent."],answer:1,explanation:"CRA 2015 s.65: a trader cannot exclude or restrict liability for death or personal injury caused by negligence. For other loss (property damage), terms must be fair under s.62. A £100 cap against £4,000 damage, in a standard term consumer contract, creates a significant imbalance — it is almost certainly unfair and not binding. The customer can claim the full £4,000 (subject to proving negligence).",topic:["Force Majeure"]},
+  {difficulty:"Medium",scenario:"A client signs a contract with a PR agency for a 12-month retainer at £5,000/month. After 3 months, the client decides to terminate saying 'the results aren't what we expected.' There is no termination for convenience clause. The agency claims the remaining 9 months' fees.",contract:`PUBLIC RELATIONS RETAINER AGREEMENT
+
+Client: GreenPath Ltd   Agency: Nova PR Ltd
+Term: 12 months from 1 January 2026
+Monthly retainer: £5,000
+
+4. TERM AND TERMINATION: This Agreement shall
+   continue for the full 12-month term. Neither
+   party may terminate this Agreement prior to
+   the end of the term except for material breach.
+
+[No clause permitting termination for convenience.
+No material breach by the agency.]`,options:["The client — they are not getting the results they wanted so they can terminate.","The agency — the client has no right to terminate for convenience; they owe the remaining 9 months' fees subject to the agency's duty to mitigate.","The client — implied terms allow termination on reasonable notice in service contracts.","The agency — but only if they continue offering services for the remaining term."],answer:1,explanation:"A fixed-term contract without a termination for convenience clause can only be ended early for material breach — which has not occurred. The client is in repudiatory breach by refusing to continue. The agency can accept the repudiation and sue for damages — the 9 months' lost fees, subject to mitigation (attempting to replace the lost revenue). No implied right to terminate on notice overrides clear express fixed-term provisions.",topic:["M&A"]},
+  {difficulty:"Medium",scenario:"A seller of a business includes a clause in the sale contract: 'The buyer accepts the business in its current state and all information provided is for guidance only.' The seller failed to disclose a major ongoing lawsuit. The buyer discovers this post-completion.",contract:`BUSINESS SALE AGREEMENT — Clause 9:
+
+AS IS: The Buyer acknowledges that it has
+carried out its own due diligence and purchases
+the Business in its present condition. All
+information provided by the Seller is for
+guidance only and does not constitute a warranty
+or representation.
+
+[Seller knew of a £500,000 lawsuit at time
+of signing. Not mentioned in any disclosure.
+No warranty given as to litigation.]`,options:["The seller — the buyer agreed to take the business as-is with no warranties.","The buyer — an 'as-is' clause does not excuse active concealment of a known material fact; the buyer may have a claim in deceit or under MA 1967.","The seller — the buyer should have conducted better due diligence.","The buyer — under UCTA 1977 all exclusion clauses in business sales are void."],answer:1,explanation:"An 'as-is' clause and disclaimer of representations does not protect a seller who actively conceals a known material fact. If the seller knew of the lawsuit and said nothing, this may constitute fraudulent misrepresentation (deceit) or at minimum negligent misrepresentation under MA 1967 s.2(1). Rescission and/or damages are available. UCTA 1977 s.3 also requires exclusion clauses in standard terms to satisfy reasonableness.",topic:["Force Majeure"]},
+  {difficulty:"Hard",scenario:"A commercial contract is governed by English law. One party sends a 'without prejudice' letter offering to settle a dispute. The other party rejects the offer. At trial, the rejecting party attempts to introduce the without prejudice letter to show the offering party admitted liability.",contract:`WITHOUT PREJUDICE LETTER:
+
+"Without Prejudice and Subject to Contract
+
+Dear Sirs,
+
+We write in a genuine attempt to resolve
+the current dispute. Without prejudice to
+our position, we acknowledge there may have
+been some delay on our part, and we propose
+to settle this matter for £75,000...
+
+[Signed] AlphaCo Legal Team"
+
+[The other party rejected the offer and
+now seeks to use the letter at trial.]`,options:["Yes — the letter is admissible as it contains an admission.","No — without prejudice communications are inadmissible in evidence; the other party cannot introduce it at trial.","Yes — if the letter is voluntarily disclosed to the court by either party.","No — but only if the offering party objects at trial."],answer:1,explanation:"Without prejudice communications made in genuine settlement negotiations are inadmissible in evidence to establish liability — Rush & Tompkins v GLC [1989]. The privilege belongs to both parties and cannot be waived by one alone. The 'acknowledgement of some delay' is protected. The letter cannot be introduced at trial. The only exceptions are narrow (e.g. fraud in the negotiations themselves, or to establish whether settlement was reached).",topic:["M&A"]},
+  {difficulty:"Hard",scenario:"A contract for the sale of shares contains a condition that a regulatory approval must be obtained within 60 days. After 60 days no approval has been received and neither party took steps to obtain it. The buyer purports to terminate. The seller says the condition has not failed.",contract:`SHARE PURCHASE AGREEMENT — Clause 4:
+
+CONDITIONS PRECEDENT:
+Completion shall be conditional upon receipt of
+regulatory approval from the FCA within 60 days
+of the date of this Agreement ("the Long Stop Date").
+
+If the Conditions are not satisfied by the Long
+Stop Date, either party may terminate this
+Agreement by written notice to the other.
+
+[Neither party applied to the FCA during the
+60-day period. Long Stop Date passed. Buyer
+served termination notice.]`,options:["The buyer — the condition was not met; the buyer can terminate.","The seller — a party cannot rely on a condition failing if they themselves prevented it from being satisfied.","The buyer — conditions precedent automatically terminate contracts if not met.","The seller — the 60-day period can be extended by implied agreement."],answer:1,explanation:"A party cannot take advantage of a condition failing if they were under an obligation to use reasonable endeavours to satisfy it, and failed to do so — Mackay v Dick [1881]. If the buyer had an obligation to apply for FCA approval (or cooperate in doing so) and took no steps, they may be estopped from relying on the non-satisfaction. Both parties' inaction creates complexity — a court would examine who bore the obligation to obtain approval and whether they used reasonable endeavours.",topic:["Agency"]},
+  {difficulty:"Hard",scenario:"A contract states: 'This agreement shall automatically renew for successive 12-month periods unless written notice of termination is given no less than 90 days before the end of the then-current term.' Party A forgets to give notice and the contract auto-renews. They claim relief from the automatic renewal.",contract:`SERVICES AGREEMENT — Clause 12:
+
+AUTO-RENEWAL: Unless either party provides written
+notice of termination no less than 90 (ninety)
+calendar days prior to the end of the then-current
+term, this Agreement shall automatically renew
+for a further 12-month term on the same terms.
+
+[Party A forgot to serve notice by the deadline.
+Contract auto-renewed. Party A seeks to exit
+the renewed term after 2 months.]`,options:["Party A — auto-renewal clauses are void as they are not sufficiently drawn to the party's attention.","The service provider — the clause is clear; Party A missed the deadline; the renewal is binding.","Party A — they can terminate on reasonable notice notwithstanding the auto-renewal.","The service provider — but Party A can terminate on 90 days' notice at any time."],answer:1,explanation:"Auto-renewal clauses in B2B contracts are generally enforceable if clearly drafted. The clause was in the agreement Party A signed. Missing a contractual deadline does not provide a right to exit — there is no doctrine of relief from forfeiture for missing notice deadlines in commercial contracts between businesses. Party A is bound for the full renewed 12-month term (subject to any other termination rights). In consumer contracts, CRA 2015 and the Digital Markets Act 2025 impose additional transparency requirements for auto-renewals.",topic:["Arbitration"]},
+  {difficulty:"Hard",scenario:"A contractor performs extensive extra works not specified in the original contract, believing (wrongly) that the employer had orally agreed to pay for them. The original contract required all variations to be in writing. The contractor claims quantum meruit for the extras.",contract:`CONSTRUCTION CONTRACT — Clause 14:
+
+VARIATIONS: No variation to the Works shall be
+valid unless instructed in writing by the
+Contract Administrator. The Contractor shall
+not be entitled to additional payment for any
+work carried out without a written variation
+instruction.
+
+[Contractor claims oral agreement to 35
+additional work items. Total claim: £220,000.
+No written instructions issued. Employer
+denies any oral agreement.]`,options:["The contractor — quantum meruit is always available for work done at the employer's request.","The employer — the contract requires written variation instructions; no written instruction, no payment.","The contractor — if the employer accepted the benefit of the works they must pay a reasonable price.","The employer — but they must pay for any work that was strictly necessary to complete the original works."],answer:1,explanation:"A 'no oral variation' clause (or in construction, a requirement for written variation instructions) is binding — Rock Advertising v MWB [2018]. Quantum meruit is not available where the parties have a comprehensive contract governing variation procedure and the contractor failed to follow it — Multiplex Constructions v Honeywell [2007]. Without written instructions, the contractor generally has no entitlement. This is why construction contracts require rigorous variation management.",topic:["IP & Licensing"]},
+  {difficulty:"Expert",scenario:"A bank guarantee states it is 'unconditional and on demand.' The beneficiary demands payment. The bank's client (the account party) alleges the underlying contract was procured by fraud and seeks to injunct the bank from paying.",contract:`BANK GUARANTEE — Clause 1:
+
+This Guarantee is unconditional and payable
+on first written demand by the Beneficiary.
+The Guarantor's obligation to pay shall not
+be affected by any dispute between the
+Beneficiary and the Account Party in respect
+of the underlying contract.
+
+[Account Party alleges the Beneficiary
+committed fraud in procuring the underlying
+contract and seeks an injunction to prevent
+the bank from paying.]`,options:["The account party — the underlying fraud infects the guarantee making it unenforceable.","The bank must pay — unconditional/on-demand guarantees are treated as cash; only clear fraud established by the account party in the demand itself is an exception.","The account party — any allegation of fraud allows an injunction to be granted.","The bank — but it must investigate the fraud allegation before paying."],answer:1,explanation:"On-demand/unconditional bank guarantees (performance bonds) are treated as the equivalent of cash — Edward Owen Engineering v Barclays Bank [1978]. Courts will not injunct payment on the basis of disputes about the underlying contract. The narrow exception is where there is clear evidence of fraud in the call itself (i.e. the beneficiary is making the demand knowing they have no right to it). A mere allegation of fraud in the underlying contract is insufficient to injunct payment.",topic:["Finance"]},
+  {difficulty:"Expert",scenario:"A long-term energy supply contract contains a 'hell or high water' clause: 'The Buyer's obligation to pay the monthly capacity charge shall be absolute and unconditional and shall not be subject to any set-off, counterclaim, reduction or withholding for any reason whatsoever.' The supplier fails to deliver energy for 3 months. The buyer seeks to set off its damages against the capacity charge.",contract:`ENERGY SUPPLY AGREEMENT — Clause 8:
+
+UNCONDITIONAL PAYMENT: The Buyer's obligation
+to pay the monthly Capacity Charge of £500,000
+shall be absolute and unconditional. The Buyer
+shall have no right to set off, withhold or
+reduce any payment by reason of any claim,
+counterclaim, dispute or breach by the Supplier,
+howsoever arising.
+
+[Supplier failed to deliver for 3 months.
+Buyer seeks to withhold £1.5m in capacity
+charges as a set-off against damages.]`,options:["The buyer — a party cannot be required to pay where the other has fundamentally breached.","The supplier — 'hell or high water' clauses are enforced by English courts; the buyer must pay and sue separately for damages.","The buyer — UCTA 1977 renders such absolute payment clauses unenforceable in commercial contracts.","The supplier — but the buyer can bring a separate damages claim simultaneously."],answer:1,explanation:"'Hell or high water' (or 'pay and sue') clauses are enforced by English courts in commercial contracts between sophisticated parties — Stocznia Gdanska v Latreefers [2001]. The buyer must pay the capacity charges and bring a separate damages claim. This is a deliberate commercial allocation of risk — often used in project finance and infrastructure contracts to ensure bankability. UCTA 1977 does not apply to the obligation to pay money.",topic:["M&A"]},
+  {difficulty:"Expert",scenario:"A contract between two parties contains a clause: 'Neither party shall be liable for any failure or delay in performance to the extent caused by a Force Majeure Event.' A pandemic is declared; the supplier cannot source materials. The buyer argues supply chain disruption is a foreseeable business risk not covered by force majeure.",contract:`SUPPLY AGREEMENT — Clause 22: FORCE MAJEURE
+
+"Force Majeure Event" means any circumstance
+beyond a party's reasonable control including
+acts of God, pandemic, epidemic, governmental
+action, war, fire, flood or natural disaster.
+
+A party claiming Force Majeure must: (i) notify
+the other within 5 days; (ii) take all reasonable
+steps to mitigate; and (iii) resume performance
+as soon as practicable.
+
+[Global pandemic declared. Supplier notified buyer
+within 3 days. Supply chain collapsed globally.]`,options:["The buyer — supply chain disruption is a foreseeable commercial risk that should have been managed.","The supplier — the force majeure clause expressly includes pandemic; supplier is excused from performance to the extent caused by the pandemic.","The buyer — force majeure clauses only cover physical impossibility, not difficulty in sourcing.","The supplier — but must continue to pay fixed costs during the force majeure period."],answer:1,explanation:"Where the force majeure clause expressly includes 'pandemic' (as here), a declared pandemic satisfies the definition without requiring the party to show it was unforeseeable — the parties have defined the trigger events. The supplier complied with the procedural requirements (notification within 5 days, mitigation steps). Performance is excused to the extent caused by the pandemic. The clause does not excuse performance that remains possible — only the portion actually caused by the Force Majeure Event.",topic:["Termination"]},
+  {difficulty:"Expert",scenario:"A M&A sale contract contains a 'material adverse change' clause. Post-signing, the target loses its largest customer (40% of revenue) due to a general economic downturn affecting the whole sector. The buyer invokes the MAC to walk away.",contract:`ACQUISITION AGREEMENT — Clause 6: MAC CONDITION
+
+"Material Adverse Change" means any change,
+event or circumstance that has, or would
+reasonably be expected to have, a materially
+adverse effect on the business, assets, financial
+condition or results of operations of the Target,
+taken as a whole.
+
+Exceptions: MAC shall not include changes
+attributable to (i) general economic conditions;
+(ii) conditions affecting the industry generally;
+or (iii) changes in financial markets.
+
+[Target lost its largest customer. The customer
+left due to sector-wide economic pressures
+affecting all competitors equally.]`,options:["The buyer — a 40% revenue loss is objectively material and triggers the MAC.","The seller — MAC exceptions for general economic conditions and industry-wide effects apply; the buyer cannot walk away.","The buyer — any revenue loss exceeding 25% constitutes a MAC regardless of cause.","The seller — MACs are never enforceable in English law."],answer:1,explanation:"English courts (following US Delaware precedent, which is highly persuasive given the paucity of English MAC case law) construe MACs narrowly. The clause contains standard carve-outs for general economic conditions and industry-wide effects. A customer loss attributable to sector-wide economic pressures — affecting all competitors equally — falls squarely within the carve-outs. The buyer cannot invoke the MAC. The burden of proof falls on the buyer to establish the MAC.",topic:["Consumer Law"]},
+  {difficulty:"Expert",scenario:"A consulting contract states: 'The Consultant shall not, during the term, engage in any activity that conflicts with the interests of the Client.' Mid-contract, the consultant takes on a second client in a different but related industry without telling the first client. The first client claims breach.",contract:`CONSULTING AGREEMENT — Clause 7:
+
+EXCLUSIVITY AND CONFLICTS:
+The Consultant shall not, during the term of
+this Agreement, engage in or be associated
+with any business activity that conflicts
+with or is detrimental to the interests of
+the Client, without the prior written consent
+of the Client.
+
+[Consultant took on a second client in a
+related industry. No written disclosure or
+consent obtained. No direct competition
+with Client's business.]`,options:["The consultant — they are self-employed and can work for multiple clients.","The client — the clause requires disclosure and consent; taking on a related industry client without consent is a breach.","The consultant — the clause only applies to directly competing businesses.","The client — but only if they can prove actual damage."],answer:1,explanation:"The clause is broad — 'any business activity that conflicts with or is detrimental to the interests of the Client.' This is not limited to direct competition. Taking on a client in a related industry without seeking written consent is a breach of the disclosure and consent requirement, regardless of whether direct damage can be proved. However, the remedy (damages vs termination) will depend on the materiality of the breach and whether it constitutes a repudiatory breach.",topic:["Consumer Law"]},
+  {difficulty:"Expert",scenario:"A contract provides for arbitration of disputes under LCIA Rules. One party issues court proceedings without first commencing arbitration. The other applies to stay the proceedings under the Arbitration Act 1996.",contract:`SERVICE AGREEMENT — Clause 30:
+
+ARBITRATION: Any dispute arising out of or in
+connection with this contract, including any
+question regarding its existence, validity or
+termination, shall be referred to and finally
+resolved by arbitration under the LCIA Rules,
+which are deemed to be incorporated by
+reference into this clause.
+
+The seat of the arbitration shall be London.
+The language shall be English.`,options:["No stay — courts can always hear disputes if a party prefers litigation.","Yes — under Arbitration Act 1996 s.9, the court must stay proceedings if there is a valid arbitration agreement covering the dispute, unless the agreement is null, void, inoperative or incapable of being performed.","No stay — LCIA Rules are incorporated by reference and not directly binding.","Yes — but only if the arbitration has already been commenced."],answer:1,explanation:"Arbitration Act 1996 s.9: a party to an arbitration agreement against whom legal proceedings are brought may apply to stay those proceedings. The court shall grant a stay unless satisfied the arbitration agreement is null, void, inoperative or incapable of being performed. The threshold is high — the court does not consider the merits. An LCIA arbitration clause in a commercial contract is valid and binding; the stay must be granted.",topic:["Unfair Terms"]},
+  {difficulty:"Expert",scenario:"A professional services contract contains: 'All intellectual property created by the Consultant in the performance of services shall be owned by the Client from the moment of creation.' The consultant later claims the Client never paid all invoices, and asserts the IP never vested because payment was a condition.",contract:`PROFESSIONAL SERVICES AGREEMENT — Clause 11:
+
+INTELLECTUAL PROPERTY:
+All intellectual property rights (including
+copyright, patents and know-how) created or
+developed by the Consultant in connection
+with the performance of the Services shall
+vest in and be owned by the Client with
+effect from the moment of creation.
+
+The Consultant shall execute all documents
+necessary to give effect to this clause.
+
+[Two invoices totalling £25,000 unpaid.
+Consultant claims IP ownership was
+conditional on payment.]`,options:["The consultant — IP cannot vest before payment is made.","The client — the clause unambiguously vests IP at moment of creation with no payment condition; the consultant's remedy for non-payment is a separate debt claim, not withholding IP.","The consultant — an implied term links payment to IP transfer.","The client — but only upon payment of the outstanding invoices."],answer:1,explanation:"The clause is unambiguous — IP vests 'from the moment of creation.' There is no payment condition attached. Under Arnold v Britton [2015], clear commercial language is given its natural meaning. The consultant's remedy for unpaid invoices is a debt claim, not a right to withhold or retain IP. Courts will not imply a payment condition where the contract expressly addresses ownership without one. The consultant must comply with the assignment obligations.",topic:["Services"]},
+  {difficulty:"Expert",scenario:"A loan agreement contains an acceleration clause: 'The entire principal and interest shall become immediately due and payable if the Borrower fails to pay any instalment within 5 Business Days of its due date.' The Borrower misses one instalment by 3 days due to a bank processing error. The Lender accelerates the entire £5m loan. Is this valid?",contract:`LOAN AGREEMENT — Clause 18: EVENTS OF DEFAULT
+
+18.1 It shall be an Event of Default if:
+     (a) the Borrower fails to pay any sum due
+         under this Agreement within 5 Business
+         Days of its due date...
+
+18.2 Upon an Event of Default, the Lender may,
+     by notice to the Borrower, declare all
+     outstanding amounts immediately due and
+     payable.
+
+[3-day delay caused by bank processing error.
+Lender served acceleration notice immediately
+on day 4.]`,options:["The lender — the clause is clear; any default within the 5-day grace period triggers acceleration.","The borrower — 3 days late due to a bank error has not triggered the 5-day grace period; no Event of Default has occurred.","The lender — acceleration clauses are always enforceable once an event of default occurs.","The borrower — courts will grant relief from the consequences of inadvertent technical breaches."],answer:1,explanation:"The clause provides a 5-Business-Day grace period before an Event of Default occurs. A 3-day delay means the payment was made within the grace period — no Event of Default has occurred. The acceleration notice was served prematurely and is invalid. The lender cannot accelerate based on a breach that has not yet crystallised. This is not a case requiring relief from forfeiture — the Event of Default condition was simply not met.",topic:["Misrepresentation"]},
+  {difficulty:"Expert",scenario:"A contract for the sale of a business includes a price adjustment mechanism: 'If audited completion accounts show net assets below the locked-box figure, the purchase price shall be reduced pound-for-pound.' Post-completion, the buyer's auditors produce completion accounts showing a £2m shortfall. The seller challenges the methodology used.",contract:`SHARE PURCHASE AGREEMENT — Schedule 8:
+
+COMPLETION ACCOUNTS MECHANISM:
+
+1. The Buyer shall prepare completion accounts
+   within 60 days of Completion in accordance
+   with the Accounting Policies set out in
+   Annex A.
+
+2. The Seller may dispute the Buyer's completion
+   accounts by serving a dispute notice within
+   30 days of receipt.
+
+3. Any unresolved disputes shall be referred to
+   an independent Expert whose decision shall
+   be final and binding.
+
+[Seller disputes £2m shortfall alleging Buyer
+applied different accounting policies to those
+in Annex A.]`,options:["The buyer — the completion accounts have been prepared; the price adjustment stands.","The seller — if different accounting policies were applied, the accounts do not comply with the contract and can be challenged.","The buyer — once completion accounts are delivered, the process is final unless fraud is shown.","The seller — but only if they can prove the methodology difference exceeds £500,000."],answer:1,explanation:"The contract requires completion accounts to be prepared 'in accordance with the Accounting Policies set out in Annex A.' If the buyer applied different policies, the accounts do not comply contractually and can be challenged through the dispute resolution mechanism (expert determination). Completion account disputes are technical accounting matters — the expert is appointed precisely to resolve methodology differences. The seller has correctly served a dispute notice and can seek expert determination.",topic:["Without Prejudice"]},
+  {difficulty:"Expert",scenario:"A long-term supply contract has no express termination right other than for material breach. After 5 years, one party serves 12 months' notice to terminate claiming English law implies a right to terminate on reasonable notice in long-term contracts.",contract:`SUPPLY AGREEMENT
+
+Term: The Agreement commences on 1 January 2021.
+
+Termination: Either party may terminate this
+Agreement immediately upon written notice if
+the other party commits a material breach which
+(if capable of remedy) is not remedied within
+30 days of notice.
+
+[No termination for convenience clause.
+No fixed end date. One party serves 12 months'
+notice after 5 years claiming implied termination
+right.]`,options:["Valid termination — English law implies a right to terminate on reasonable notice in all long-term commercial contracts.","Invalid termination — English courts are very reluctant to imply terms into commercial contracts; if the parties did not include a termination for convenience clause, the contract continues until material breach.","Valid termination — 12 months is always reasonable notice for a 5-year contract.","Invalid termination — but the court will imply a right to terminate on 24 months' notice as more reasonable."],answer:1,explanation:"English courts are reluctant to imply terms into commercial contracts negotiated between sophisticated parties — BP Refinery (Westernport) v President [1977]. If the parties could have included a termination for convenience clause and did not, courts generally will not imply one. Some long-term contracts of indefinite duration do attract an implied reasonable notice right — but where the contract has a clear termination mechanism (material breach) the court will typically hold that is the only termination right. The attempted termination is likely invalid.",topic:["Quantum Meruit"]}
+];
+const DRAFT_SCENARIOS=[
+  {id:0,title:"Software Development",client:"TechStart Ltd",other:"DevCo Solutions",
+   brief:"TechStart is commissioning a bespoke CRM platform for £120,000. Protect the client.",
+   persona:"Demanding tech founder. Wants everything. Will push back hard on any vagueness.",
+   redlines:["liability cap of £10,000","no IP assignment until full payment","no liquidated damages"],
+   demands:[
+     {id:"ip",text:"All IP vests in TechStart on creation.",keywords:["intellectual property","ip vests","vests in","owned by the client","assigned to"]},
+     {id:"delay",text:"Developer pays £500/day liquidated damages for late delivery.",keywords:["£500","500 per day","liquidated damages","delay","late delivery"]},
+     {id:"warranty",text:"12-month warranty period for defects.",keywords:["warranty","12 month","twelve month","defects","bug fix"]},
+     {id:"term",text:"Client can terminate for convenience on 14 days' notice.",keywords:["terminate","termination","convenience","14 days","fourteen days"]},
+     {id:"liability",text:"Developer's liability cap equals the full contract value (£120,000).",keywords:["£120,000","120,000","full contract","contract value","liability cap"]}
+   ]},
+  {id:1,title:"Commercial Lease",client:"RetailCo Ltd (Tenant)",other:"PropertyGroup plc (Landlord)",
+   brief:"RetailCo is taking a 5-year lease. Maximum flexibility, minimum exposure.",
+   persona:"Property solicitor acting for a large landlord. Sceptical. Will challenge any deviation from standard form.",
+   redlines:["no unconditional break clause","no RPI cap — market review only","full repair and insure obligations on tenant"],
+   demands:[
+     {id:"break",text:"Break clause at year 3, exercisable by Tenant only, no conditions.",keywords:["break clause","year 3","third year","tenant only","no conditions","unconditional"]},
+     {id:"rent",text:"Rent review capped at RPI.",keywords:["rent review","rpi","capped","lower of","index"]},
+     {id:"assign",text:"Tenant may assign with consent not to be unreasonably withheld.",keywords:["assign","sublet","sublease","consent","not to be unreasonably withheld","without consent"]},
+     {id:"repair",text:"Landlord responsible for structural and external repairs.",keywords:["structural","external","landlord responsible","landlord shall repair","exterior"]},
+     {id:"fit",text:"Tenant may carry out non-structural alterations without consent.",keywords:["fit out","fit-out","alterations","non-structural","without consent","tenant may"]}
+   ]},
+  {id:2,title:"Executive Employment",client:"CEO designate",other:"MegaCorp plc (Employer)",
+   brief:"Your client is joining as CEO. Strong dismissal protections. Narrow restrictive covenants.",
+   persona:"In-house counsel for a listed company. Protective of the company. Will not agree to anything that undermines the employer's standard terms.",
+   redlines:["6 months notice only","PILON at basic salary only","12-month non-compete"],
+   demands:[
+     {id:"notice",text:"12 months' notice required from Employer to terminate.",keywords:["12 months","twelve months","notice","employer to terminate","notice period"]},
+     {id:"pilon",text:"PILON includes bonus and benefits, not just base salary.",keywords:["pilon","payment in lieu","bonus","benefits","full remuneration","total package"]},
+     {id:"noncompete",text:"Post-termination non-compete restricted to 3 months maximum.",keywords:["3 months","three months","non-compete","post-termination","restrictive covenant"]},
+     {id:"garden",text:"Garden leave counts towards and reduces the restriction period.",keywords:["garden leave","counts towards","reduces","set off","restriction period"]},
+     {id:"coc",text:"All unvested equity vests immediately on a change of control.",keywords:["change of control","vest","unvested","accelerate","acceleration","immediately on"]}
+   ]},
+  {id:3,title:"Agency Agreement",client:"ProductCo Ltd (Principal)",other:"SalesAgent Ltd (Agent)",
+   brief:"ProductCo appoints a sales agent. Retain full control, limit exposure.",
+   persona:"Agent's solicitor who wants broad authority, guaranteed commission, long notice periods.",
+   redlines:["exclusive territory","commission on cancelled orders","12-month termination notice"],
+   demands:[
+     {id:"scope",text:"Agent's authority limited to introductions only — no authority to conclude contracts.",keywords:["introduce","introduction","no authority to conclude","limited authority","bind the principal"]},
+     {id:"exclusivity",text:"Principal retains right to sell directly and appoint other agents.",keywords:["non-exclusive","direct sales","other agents","retain the right","principal may sell"]},
+     {id:"commission",text:"Commission payable on completed deals only — not cancelled orders.",keywords:["commission","completed","complete","cancelled","no commission","completion"]},
+     {id:"termination",text:"Principal can terminate on 3 months' notice without cause.",keywords:["3 months","three months","terminate","without cause","notice","convenience"]},
+     {id:"ip",text:"All marketing materials and customer data remain property of the Principal.",keywords:["marketing materials","customer data","property of the principal","intellectual property","owned by principal"]}
+   ]},
+  {id:4,title:"M&A Share Purchase",client:"AcquireCo Ltd (Buyer)",other:"FounderCo Ltd (Seller)",
+   brief:"AcquireCo is buying a SaaS business for £8m. Protect the buyer post-completion.",
+   persona:"Seller's M&A solicitor. Will fight hard to limit warranties, shorten limitation periods, and cap indemnity exposure.",
+   redlines:["12-month warranty period only","£500k aggregate warranty cap","no specific indemnity for tax"],
+   demands:[
+     {id:"wperiod",text:"Warranty limitation period of 3 years from completion.",keywords:["3 years","three years","limitation period","warranty period","time limit","claims must be brought"]},
+     {id:"wcap",text:"Aggregate warranty liability capped at 100% of the purchase price (£8m).",keywords:["£8m","8 million","100%","purchase price","aggregate cap","full purchase"]},
+     {id:"taxcov",text:"Seller provides a full tax covenant covering pre-completion tax liabilities.",keywords:["tax covenant","tax indemnity","pre-completion","tax liability","hm revenue","hmrc"]},
+     {id:"escrow",text:"10% of the purchase price (£800,000) held in escrow for 18 months.",keywords:["escrow","£800,000","800,000","10%","retained","holdback"]},
+     {id:"nonsolicit",text:"Seller subject to 3-year non-solicitation of key employees post-completion.",keywords:["non-solicitation","non-solicit","employees","3 year","three year","poach","post-completion"]}
+   ]},
+  {id:5,title:"Joint Venture Agreement",client:"TechVentures Ltd (Tech Partner)",other:"CapitalFund LP (Investor)",
+   brief:"TechVentures is entering a JV with a private equity fund. Protect the founder's operational control.",
+   persona:"PE fund's counsel. Wants veto rights on everything, drag-along, and easy exit.",
+   redlines:["investor veto on all commercial decisions","drag-along at any price","no deadlock mechanism"],
+   demands:[
+     {id:"reserved",text:"Reserved matters requiring investor consent limited to major structural decisions only (not day-to-day operations).",keywords:["reserved matters","structural","day-to-day","operational","limited to","major decisions"]},
+     {id:"deadlock",text:"Deadlock mechanism — shoot-out clause if board cannot agree.",keywords:["deadlock","shoot-out","russian roulette","deadlock notice","break the deadlock"]},
+     {id:"drag",text:"Drag-along right requires a minimum price of 3x original investment.",keywords:["drag-along","drag along","3x","three times","minimum price","floor price","valuation"]},
+     {id:"ceo",text:"Founder retains CEO role and cannot be removed without cause.",keywords:["chief executive","ceo","founder","cannot be removed","removal","without cause","good reason"]},
+     {id:"ip",text:"All IP developed by the JV remains in the JV entity — not assignable to either party unilaterally.",keywords:["intellectual property","jv company","joint venture company","not assignable","vests in the company","owned by the jv"]}
+   ]}
+];
+
+
+
+
+// ── MODEL CLAUSES for draft mode ─────────────────────────────────────────
+const MODEL_CLAUSES={
+  ip:`1. INTELLECTUAL PROPERTY\nAll intellectual property rights (including copyright, patents, trade secrets and know-how) in or arising from the Software shall vest in and be owned by the Client immediately upon creation, whether or not the Fees have been paid. The Developer assigns to the Client with full title guarantee all such rights by way of present assignment of future copyright.`,
+  delay:`2. LIQUIDATED DAMAGES FOR DELAY\nIf the Developer fails to deliver the Software by the agreed Delivery Date, the Developer shall pay to the Client liquidated damages of £500 (five hundred pounds) per calendar day of delay. The parties acknowledge this represents a genuine pre-estimate of loss.`,
+  warranty:`3. WARRANTY PERIOD\nThe Developer warrants that for a period of 12 (twelve) months following Acceptance, the Software will perform materially in accordance with the Specification. The Developer shall remedy any defect free of charge within 5 Business Days of notification.`,
+  term:`4. TERMINATION FOR CONVENIENCE\nThe Client may terminate this Agreement at any time on 14 (fourteen) days' written notice to the Developer. On termination the Client shall pay only for work completed to the date of termination on a pro-rata basis.`,
+  liability:`5. LIABILITY CAP\nThe Developer's total aggregate liability to the Client for all claims under or in connection with this Agreement shall not exceed the total Fees payable under this Agreement (£120,000).`,
+  break:`6. BREAK CLAUSE\nThe Tenant may determine this Lease on the Break Date (being the third anniversary of the Term Commencement Date) by serving not less than 6 months' written notice on the Landlord. The Tenant's right to break is not subject to any condition as to repair, decoration or reinstatement.`,
+  rent:`7. RENT REVIEW\nThe annual rent shall be reviewed on each Review Date to the lower of: (a) the passing rent increased by the RPI percentage since the preceding Review Date; or (b) the open market rental value. The rent shall not in any event decrease below the passing rent.`,
+  assign:`8. ALIENATION\nThe Tenant may assign the whole of the Premises or underlet the whole or any part without the Landlord's consent. Where consent is required it shall not be unreasonably withheld, conditioned or delayed.`,
+  repair:`9. REPAIR OBLIGATIONS\nThe Landlord shall keep and maintain in good repair the structure, foundations, external walls and roof of the Building. The Tenant shall be responsible only for internal non-structural repairs and decoration.`,
+  fit:`10. ALTERATIONS\nThe Tenant may carry out non-structural alterations and fit-out works to the interior of the Premises without the Landlord's consent, provided the Tenant reinstates at the expiry of the Term if required.`,
+  notice:`11. NOTICE PERIOD\nThe Company shall not terminate the Executive's employment without giving not less than 12 (twelve) months' prior written notice. Termination without notice shall entitle the Executive to a payment equal to 12 months' total remuneration in lieu.`,
+  pilon:`12. PAYMENT IN LIEU OF NOTICE\nAny payment in lieu of notice shall be calculated by reference to the Executive's total remuneration package, including: (a) basic salary; (b) target annual bonus (pro-rated); (c) the cash value of all benefits including car allowance, health insurance and pension contributions.`,
+  noncompete:`13. NON-COMPETE\nThe Executive shall not, for a period of 3 (three) months following the Termination Date, directly or indirectly carry on or be engaged in any business which is in material competition with the business of the Company as carried on at the Termination Date.`,
+  garden:`14. GARDEN LEAVE\nAny period during which the Executive is required to remain away from the office on Garden Leave shall count towards and reduce, day for day, any post-termination restriction period which would otherwise apply under this Agreement.`,
+  coc:`15. CHANGE OF CONTROL\nAll unvested equity awards, share options and long-term incentive awards held by the Executive shall vest and become exercisable in full immediately upon the occurrence of a Change of Control, irrespective of any performance conditions or vesting schedule.`,
+  scope:`16. AGENT'S AUTHORITY\nThe Agent's authority is strictly limited to introducing potential customers to the Principal. The Agent has no authority to negotiate, conclude contracts, accept orders, or otherwise bind the Principal in any way.`,
+  exclusivity:`17. NON-EXCLUSIVE APPOINTMENT\nThe appointment of the Agent is non-exclusive. The Principal expressly reserves the right to sell the Products directly and to appoint additional agents or distributors at its sole discretion.`,
+  commission:`18. COMMISSION\nCommission shall be payable only upon completion of a sale transaction (delivery of Products and receipt of full payment). No commission shall be payable in respect of orders that are cancelled, returned or not paid for.`,
+  termination:`19. TERMINATION\nThe Principal may terminate this Agreement at any time on 3 (three) months' written notice without cause and without liability to pay compensation, save for commission earned on transactions completed prior to termination.`,
+  ip2:`20. OWNERSHIP OF MATERIALS\nAll marketing materials, customer data, prospecting lists and other materials created or compiled by the Agent shall remain the sole property of the Principal and shall be returned immediately on termination.`
+};
+
+// ── PERSISTENCE ─────────────────────────────────────────────────────────────
+function loadPersisted(){
+  try{const r=localStorage.getItem('clg_v3');return r?JSON.parse(r):{played:[],bestScores:{},totalPlayed:0};}
+  catch(e){return{played:[],bestScores:{},totalPlayed:0};}
+}
+function savePersisted(d){try{localStorage.setItem('clg_v3',JSON.stringify(d));}catch(e){}}
+function recordResult(filter,pct,played){
+  const p=loadPersisted();
+  const k=filter||'All';
+  if(!p.bestScores[k]||pct>p.bestScores[k])p.bestScores[k]=pct;
+  played.forEach(i=>{if(!p.played.includes(i))p.played.push(i);});
+  p.totalPlayed=(p.totalPlayed||0)+1;
+  savePersisted(p);
+}
+
+// ── GAME STATE ───────────────────────────────────────────────────────────────
+let gameState={
+  current:0,score:0,results:[],answered:false,
+  showContract:true,filter:'All',topic:'All',
+  order:[],streak:0,maxStreak:0,
+  timerEnabled:false,timerSecs:90,timerInterval:null,timerLeft:90,
+  confidencePick:null,wrongCases:[]
+};
+// draftState declared below in draft mode section
+let reviewMode=false;
+let reviewQueue=[];
+let reviewIdx=0;
+
+// ── HELPERS ──────────────────────────────────────────────────────────────────
+function buildOptInputs(){
+  const el=document.getElementById('opt-inputs');
+  if(!el)return;
+  el.innerHTML=[0,1,2,3].map(i=>`
+    <div class="opt-build-row">
+      <input type="radio" name="correct" value="${i}" id="r${i}" ${i===0?'checked':''}>
+      <input type="text" id="opt${i}" class="form-control" placeholder="Option ${String.fromCharCode(65+i)}" style="flex:1;">
+    </div>`).join('');
+}
+
+function switchTab(t){
+  ['play','draft','build','library'].forEach(n=>{
+    document.getElementById('tab-'+n).classList.toggle('active',n===t);
+    document.getElementById('pane-'+n).classList.toggle('active',n===t);
+  });
+  if(t==='play')renderPlay();
+  if(t==='draft')renderDraft();
+  if(t==='library')renderLibrary();
+}
+
+function diffBadge(d){
+  const m={Easy:'b-easy',Medium:'b-medium',Hard:'b-hard',Expert:'b-expert'};
+  return `<span class="badge ${m[d]||'b-expert'}">${d}</span>`;
+}
+
+// get all unique topics
+function allTopics(){
+  const t=new Set(['All']);
+  CASES.forEach(c=>{if(c.topic)c.topic.forEach(x=>t.add(x));});
+  return [...t];
+}
+
+function filteredCases(){
+  let fc=CASES;
+  if(gameState.filter!=='All')fc=fc.filter(c=>c.difficulty===gameState.filter);
+  if(gameState.topic&&gameState.topic!=='All')fc=fc.filter(c=>c.topic&&c.topic.includes(gameState.topic));
+  return fc;
+}
+
+function shuffleArray(arr){
+  const a=[...arr];
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+
+// ── TIMER ────────────────────────────────────────────────────────────────────
+function startTimer(){
+  clearInterval(gameState.timerInterval);
+  gameState.timerLeft=gameState.timerSecs;
+  updateTimerDisplay();
+  gameState.timerInterval=setInterval(()=>{
+    if(gameState.answered){clearInterval(gameState.timerInterval);return;}
+    gameState.timerLeft--;
+    updateTimerDisplay();
+    if(gameState.timerLeft<=0){
+      clearInterval(gameState.timerInterval);
+      timeOut();
+    }
+  },1000);
+}
+function stopTimer(){clearInterval(gameState.timerInterval);}
+function updateTimerDisplay(){
+  const el=document.getElementById('timer-display');
+  if(!el)return;
+  const pct=Math.round((gameState.timerLeft/gameState.timerSecs)*100);
+  const col=gameState.timerLeft<=15?'var(--seal)':gameState.timerLeft<=30?'#7c4a00':'var(--green)';
+  el.innerHTML=`<span style="font-family:'Playfair Display',serif;font-size:18px;font-weight:700;color:${col};">${gameState.timerLeft}s</span>`;
+  const bar=document.getElementById('timer-bar');
+  if(bar){bar.style.width=pct+'%';bar.style.background=col;}
+}
+function timeOut(){
+  if(gameState.answered)return;
+  gameState.answered=true;
+  const fc=filteredCases();
+  const orderedFc=gameState.order.map(i=>fc[i]);
+  const c=orderedFc[gameState.current];
+  gameState.results.push(false);
+  gameState.streak=0;
+  gameState.wrongCases.push({c,userIdx:-1});
+  document.querySelectorAll('.answer-btn').forEach((b,i)=>{
+    b.disabled=true;
+    if(i===c.answer)b.classList.add('correct');
+  });
+  const fb=document.getElementById('g-feedback');
+  if(fb)fb.innerHTML=`
+    <div class="verdict-box wrong">
+      <div class="verdict-title">Time's up.</div>
+      <p>${c.explanation}</p>
+    </div>`;
+  const nb=document.getElementById('g-next');
+  const isLast=gameState.current>=gameState.order.length-1;
+  if(nb)nb.innerHTML=`<button class="next-btn" onclick="${isLast?'showResultScreen()':'nextCase()'}">
+    ${isLast?'Final verdict &rarr;':'Next case &rarr;'}
+  </button>`;
+  updateStreakDisplay();
+}
+
+// ── KEYBOARD NAVIGATION ──────────────────────────────────────────────────────
+document.addEventListener('keydown',e=>{
+  if(document.activeElement&&['TEXTAREA','INPUT'].includes(document.activeElement.tagName))return;
+  const tab=document.querySelector('.nav-tab.active');
+  if(!tab||tab.id!=='tab-play')return;
+  if(!gameState.answered){
+    if(e.key==='a'||e.key==='A'||e.key==='1')pickOpt(0);
+    else if(e.key==='b'||e.key==='B'||e.key==='2')pickOpt(1);
+    else if(e.key==='c'||e.key==='C'||e.key==='3')pickOpt(2);
+    else if(e.key==='d'||e.key==='D'||e.key==='4')pickOpt(3);
+    else if(e.key==='s'||e.key==='S')skipCase();
+    else if(e.key==='v'||e.key==='V')toggleContract();
+  } else {
+    if(e.key==='Enter'||e.key===' '||e.key==='ArrowRight'){
+      const nb=document.querySelector('.next-btn');
+      if(nb)nb.click();
+    }
+  }
+});
+
+function updateStreakDisplay(){
+  const el=document.getElementById('streak-display');
+  if(!el)return;
+  if(gameState.streak>=3){
+    el.innerHTML=`<span style="font-family:'Playfair Display',serif;color:var(--gold);font-size:13px;">&#9733; ${gameState.streak} in a row</span>`;
+  } else {
+    el.innerHTML='';
+  }
+}
+
+// ── RENDER PLAY ──────────────────────────────────────────────────────────────
+function renderPlay(){
+  if(reviewMode){renderReview();return;}
+  const el=document.getElementById('play-area');
+  if(!el)return;
+  const fc=filteredCases();
+  if(fc.length===0){el.innerHTML=`<div style="text-align:center;padding:3rem;color:var(--ink3);font-style:italic;">No cases match this filter.</div>`;return;}
+
+  // Build order on first render or after filter change
+  if(gameState.order.length===0){
+    gameState.order=shuffleArray([...Array(fc.length).keys()]);
+  }
+
+  if(gameState.current>=gameState.order.length){showResultScreen();return;}
+  const ci=gameState.order[gameState.current];
+  const c=fc[ci];
+  const persisted=loadPersisted();
+  const playedSet=new Set(persisted.played);
+
+  const answered=gameState.results.filter(r=>r!==null).length;
+  const scorePct=answered>0?Math.round((gameState.score/answered)*100):0;
+  const totalCases=gameState.order.length;
+  const progPct=Math.round((gameState.current/totalCases)*100);
+
+  // Compact progress fraction instead of pips
+  const topics=allTopics();
+  const bestKey=gameState.filter||'All';
+  const best=persisted.bestScores&&persisted.bestScores[bestKey]!==undefined?persisted.bestScores[bestKey]:null;
+
+  el.innerHTML=`
+    <div class="filter-bar">
+      ${['All','Easy','Medium','Hard','Expert'].map(f=>`<button class="filter-btn ${gameState.filter===f?'active':''}" onclick="setFilter('${f}')">${f}</button>`).join('')}
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+      <span style="font-size:11px;color:var(--ink3);align-self:center;letter-spacing:0.06em;text-transform:uppercase;">Topic:</span>
+      ${topics.map(t=>`<button class="filter-btn ${gameState.topic===t?'active':''}" style="font-size:10px;padding:3px 10px;" onclick="setTopic('${t}')">${t}</button>`).join('')}
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap;">
+      <label style="font-size:11px;color:var(--ink3);display:flex;align-items:center;gap:5px;cursor:pointer;text-transform:uppercase;letter-spacing:0.06em;">
+        <input type="checkbox" id="timer-toggle" ${gameState.timerEnabled?'checked':''} onchange="toggleTimer(this.checked)" style="accent-color:var(--gold);width:auto;">
+        Timer (${gameState.timerSecs}s)
+      </label>
+      ${gameState.timerEnabled?`
+        <div id="timer-display" style="min-width:50px;"></div>
+        <div style="flex:1;height:3px;background:var(--paper3);border-radius:2px;overflow:hidden;min-width:60px;">
+          <div id="timer-bar" style="height:100%;border-radius:2px;transition:width 0.9s linear;width:100%;"></div>
+        </div>`:''}
+      <span id="streak-display" style="margin-left:auto;"></span>
+    </div>
+
+    <div class="hud">
+      <div>
+        <div class="hud-label">Case ${gameState.current+1} of ${totalCases} ${playedSet.has(ci)?'<span style="font-size:10px;color:var(--ink3);font-style:italic;">played before</span>':''}</div>
+        <div style="display:flex;align-items:center;gap:8px;margin-top:4px;">${diffBadge(c.difficulty)}${c.topic?c.topic.map(t=>`<span style="font-size:10px;color:var(--ink3);border:1px solid var(--border);border-radius:20px;padding:1px 7px;">${t}</span>`).join(''):''}</div>
+      </div>
+      <div style="text-align:right;">
+        <div class="hud-label">Score${best!==null?` &nbsp;·&nbsp; Best: ${best}%`:''}</div>
+        <div class="hud-score">${scorePct}%</div>
+        <div class="hud-pct">${gameState.score}/${answered} correct</div>
+      </div>
+    </div>
+    <div class="progress-wrap"><div class="progress-fill" style="width:${progPct}%"></div></div>
+
+    ${c.contract?`
+      <button class="contract-toggle" onclick="toggleContract()" id="ctoggle">
+        ${gameState.showContract?'▲ Collapse contract':'▼ View contract'}
+      </button>
+      <div id="contract-view" style="display:${gameState.showContract?'block':'none'};">
+        <div class="contract-paper">
+          <div class="seal"><div class="seal-text">SEALED</div></div>
+          <div class="contract-header">
+            <div class="contract-title">Contract Document</div>
+            <div class="contract-subtitle">Exhibit A — Case ${gameState.current+1}</div>
+          </div>
+          <div class="contract-body">${c.contract}</div>
+        </div>
+      </div>`:''}
+
+    <div class="q-card">
+      <div class="q-label">The question before the court &nbsp;·&nbsp; <span style="font-size:10px;opacity:0.6;">A/B/C/D to answer &nbsp;·&nbsp; S to skip &nbsp;·&nbsp; V to toggle contract &nbsp;·&nbsp; Enter for next</span></div>
+      <div class="q-text">${c.scenario}</div>
+    </div>
+
+    <div id="confidence-ask" style="display:${!gameState.answered&&gameState.confidencePick===null?'block':'none'};margin-bottom:8px;">
+      <p style="font-size:11px;color:var(--ink3);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:6px;">How confident are you?</p>
+      <div style="display:flex;gap:6px;">
+        ${['High','Medium','Low'].map(lv=>`<button onclick="setConfidence('${lv}')" style="padding:5px 14px;font-size:12px;font-family:'EB Garamond',serif;cursor:pointer;border-radius:4px;border:1px solid var(--border);background:var(--paper2);color:var(--ink2);">${lv}</button>`).join('')}
+      </div>
+    </div>
+
+    <div id="g-opts">
+      ${c.options.map((o,i)=>`
+        <button class="answer-btn" onclick="pickOpt(${i})">
+          <span class="opt-letter">${String.fromCharCode(65+i)}</span>
+          <span>${o}</span>
+        </button>`).join('')}
+    </div>
+    <div id="g-feedback"></div>
+    <div id="g-next"></div>
+    <div id="g-skip" style="text-align:center;margin-top:8px;">
+      ${gameState.current<gameState.order.length-1?`<button onclick="skipCase()" style="background:none;border:none;font-family:'EB Garamond',serif;font-size:12px;color:var(--ink3);cursor:pointer;letter-spacing:0.06em;text-transform:uppercase;padding:6px 12px;border-bottom:1px solid var(--border);">Skip this case &rsaquo;</button>`:''}
+    </div>`;
+
+  updateStreakDisplay();
+  if(gameState.timerEnabled&&!gameState.answered)startTimer();
+}
+
+function setConfidence(lv){
+  gameState.confidencePick=lv;
+  const el=document.getElementById('confidence-ask');
+  if(el)el.style.display='none';
+}
+
+function toggleTimer(on){
+  gameState.timerEnabled=on;
+  stopTimer();
+  renderPlay();
+}
+
+function setFilter(f){
+  stopTimer();
+  gameState={...gameState,current:0,score:0,results:[],answered:false,showContract:true,filter:f,order:[],streak:0,maxStreak:0,wrongCases:[],confidencePick:null,timerInterval:null,timerLeft:gameState.timerSecs};
+  renderPlay();
+}
+
+function setTopic(t){
+  stopTimer();
+  gameState={...gameState,current:0,score:0,results:[],answered:false,showContract:true,topic:t,order:[],streak:0,maxStreak:0,wrongCases:[],confidencePick:null,timerInterval:null,timerLeft:gameState.timerSecs};
+  renderPlay();
+}
+
+function toggleContract(){
+  gameState.showContract=!gameState.showContract;
+  const v=document.getElementById('contract-view');
+  const b=document.getElementById('ctoggle');
+  if(v)v.style.display=gameState.showContract?'block':'none';
+  if(b)b.innerHTML=gameState.showContract?'▲ Collapse contract':'▼ View contract';
+}
+
+function pickOpt(idx){
+  if(gameState.answered)return;
+  stopTimer();
+  gameState.answered=true;
+  const fc=filteredCases();
+  const c=fc[gameState.order[gameState.current]];
+  const correct=idx===c.answer;
+  if(correct){gameState.score++;gameState.streak++;if(gameState.streak>gameState.maxStreak)gameState.maxStreak=gameState.streak;}
+  else{gameState.streak=0;gameState.wrongCases.push({c,userIdx:idx});}
+  gameState.results.push(correct);
+  gameState.confidencePick=null;
+  document.querySelectorAll('.answer-btn').forEach((b,i)=>{
+    b.disabled=true;
+    if(i===c.answer)b.classList.add('correct');
+    else if(i===idx&&!correct)b.classList.add('wrong');
+  });
+  const confEl=document.getElementById('confidence-ask');
+  if(confEl)confEl.style.display='none';
+  document.getElementById('g-feedback').innerHTML=`
+    <div class="verdict-box ${correct?'correct':'wrong'}">
+      <div class="verdict-title">${correct?'Correct — well reasoned.':'Not quite.'}</div>
+      <p>${c.explanation}</p>
+    </div>`;
+  const nb=document.getElementById('g-next');
+  const isLast=gameState.current>=gameState.order.length-1;
+  nb.innerHTML=`<button class="next-btn" onclick="${isLast?'showResultScreen()':'nextCase()'}">
+    ${isLast?'Final verdict &rarr;':'Next case &rarr;'}
+  </button>`;
+  updateStreakDisplay();
+}
+
+function nextCase(){
+  stopTimer();
+  gameState.current++;gameState.answered=false;gameState.showContract=true;gameState.confidencePick=null;
+  renderPlay();
+}
+
+function skipCase(){
+  if(gameState.answered)return;
+  stopTimer();
+  gameState.results.push(null);
+  gameState.streak=0;
+  gameState.current++;
+  gameState.answered=false;gameState.showContract=true;gameState.confidencePick=null;
+  renderPlay();
+}
+
+// ── RESULT SCREEN ────────────────────────────────────────────────────────────
+function showResultScreen(){
+  stopTimer();
+  const el=document.getElementById('play-area');
+  if(!el)return;
+  const fc=filteredCases();
+  const answered=gameState.results.filter(r=>r!==null).length;
+  const skipped=gameState.results.filter(r=>r===null).length;
+  const pct=answered>0?Math.round((gameState.score/answered)*100):0;
+  const playedIndices=gameState.order.slice(0,gameState.results.length).map(i=>{
+    // map back to CASES global index
+    const c=fc[i];
+    return CASES.indexOf(c);
+  }).filter(i=>i>=0);
+  recordResult(gameState.filter,pct,playedIndices);
+  const persisted=loadPersisted();
+  const bestKey=gameState.filter||'All';
+  const best=persisted.bestScores[bestKey]||pct;
+
+  let verdict,col;
+  if(answered===0){verdict="You skipped everything. The bar is not impressed.";col="var(--seal)";}
+  else if(pct>=90){verdict="First-class legal mind. Silk awaits.";col="var(--green)";}
+  else if(pct>=70){verdict="Solid — a few cases escaped you.";col="#7c4a00";}
+  else if(pct>=50){verdict="The bench is concerned. Keep reading.";col="#7c4a00";}
+  else{verdict="Referred back to chambers for further study.";col="var(--seal)";}
+
+  const skipMsgs=[
+    `${skipped} case${skipped===1?'':'s'} skipped. Avoidance is not a legal strategy — face them next time.`,
+    `The ${skipped} skipped case${skipped===1?'':'s'} won't teach themselves. Come back and finish the job.`,
+    `${skipped} case${skipped===1?'':'s'} dodged. A good barrister doesn't pick only the comfortable briefs.`,
+    `Skipping ${skipped} case${skipped===1?'':'s'} is noted. The court expects full preparation next time.`
+  ];
+  const skipNote=skipped>0?skipMsgs[Math.floor(Math.random()*skipMsgs.length)]:'';
+
+  const diffCounts={Easy:0,Medium:0,Hard:0,Expert:0};
+  const diffCorrect={Easy:0,Medium:0,Hard:0,Expert:0};
+  fc.forEach((c,i)=>{
+    if(i<gameState.order.length&&gameState.results[gameState.order.indexOf(i)]!=null){
+      const ri=gameState.order.indexOf(i);
+      if(ri<gameState.results.length&&gameState.results[ri]!==null){
+        diffCounts[c.difficulty]=(diffCounts[c.difficulty]||0)+1;
+        if(gameState.results[ri])diffCorrect[c.difficulty]=(diffCorrect[c.difficulty]||0)+1;
+      }
+    }
+  });
+
+  el.innerHTML=`
+    <div style="margin-bottom:1.5rem;">
+      <div class="contract-paper">
+        <div class="contract-header">
+          <div class="contract-title">Judgment</div>
+          <div class="contract-subtitle">In the matter of Contract Law v. The Candidate</div>
+        </div>
+        <div style="text-align:center;">
+          <div style="font-family:'Playfair Display',serif;font-size:72px;font-weight:700;line-height:1;">${pct}%</div>
+          <div style="font-size:16px;color:var(--ink3);margin-top:4px;">${gameState.score} correct from ${answered} answered</div>
+          ${skipped>0?`<div style="font-size:12px;color:var(--ink3);margin-top:2px;">${skipped} skipped · excluded from score</div>`:''}
+          <div style="font-family:'Playfair Display',serif;font-size:18px;font-style:italic;margin-top:10px;color:${col};">${verdict}</div>
+          ${gameState.maxStreak>=3?`<div style="margin-top:8px;font-size:13px;color:var(--gold);">&#9733; Best streak: ${gameState.maxStreak} in a row</div>`:''}
+          ${pct===best&&answered>0?`<div style="font-size:12px;color:var(--green);margin-top:4px;font-style:italic;">New personal best!</div>`:''}
+          ${skipNote?`<div style="margin-top:1rem;padding:0.9rem 1.25rem;background:var(--paper2);border:1px solid var(--border);border-left:3px solid var(--seal);text-align:left;font-size:13px;color:var(--ink2);font-style:italic;line-height:1.6;">${skipNote}</div>`:''}
+        </div>
+        <div class="stats-grid" style="margin-top:1.5rem;">
+          ${['Easy','Medium','Hard','Expert'].filter(d=>diffCounts[d]>0).map(d=>`
+            <div class="stat-card">
+              <div class="stat-val">${Math.round((diffCorrect[d]/diffCounts[d])*100)}%</div>
+              <div class="stat-lbl">${d}</div>
+            </div>`).join('')}
+          <div class="stat-card">
+            <div class="stat-val">${best}%</div>
+            <div class="stat-lbl">Personal best</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val">${gameState.maxStreak}</div>
+            <div class="stat-lbl">Max streak</div>
+          </div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin:1.25rem 0;">
+          ${gameState.results.map((r,i)=>`<span class="badge ${r===null?'b-medium':r?'b-easy':'b-hard'}" title="${r===null?'Skipped':r?'Correct':'Wrong'}">${i+1}${r===null?' ↷':''}</span>`).join('')}
+        </div>
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+          <button class="btn btn-gold" onclick="restartGame()">Play again (shuffled)</button>
+          ${gameState.wrongCases.length>0?`<button class="btn btn-dark" onclick="startReview()">Review ${gameState.wrongCases.length} wrong answer${gameState.wrongCases.length===1?'':'s'} &rarr;</button>`:''}
+        </div>
+      </div>
+    </div>`;
+}
+
+function restartGame(){
+  stopTimer();
+  gameState={...gameState,current:0,score:0,results:[],answered:false,showContract:true,order:[],streak:0,maxStreak:0,wrongCases:[],confidencePick:null,timerInterval:null,timerLeft:gameState.timerSecs};
+  renderPlay();
+}
+
+// ── REVIEW MODE ───────────────────────────────────────────────────────────────
+function startReview(){
+  reviewMode=true;
+  reviewQueue=gameState.wrongCases;
+  reviewIdx=0;
+  renderReview();
+}
+
+function renderReview(){
+  const el=document.getElementById('play-area');
+  if(!el)return;
+  if(reviewIdx>=reviewQueue.length){
+    reviewMode=false;
+    el.innerHTML=`
+      <div class="contract-paper" style="text-align:center;padding:2rem;">
+        <div style="font-family:'Playfair Display',serif;font-size:22px;font-weight:700;margin-bottom:8px;">Review complete.</div>
+        <p style="font-size:14px;color:var(--ink3);margin-bottom:1.5rem;">You've worked through all ${reviewQueue.length} case${reviewQueue.length===1?'':'s'} you missed.</p>
+        <button class="btn btn-gold" onclick="restartGame()">Play again (shuffled)</button>
+      </div>`;
+    return;
+  }
+  const {c,userIdx}=reviewQueue[reviewIdx];
+  el.innerHTML=`
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;flex-wrap:wrap;gap:8px;">
+      <div>
+        <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.1em;color:var(--ink3);">Review mode — case ${reviewIdx+1} of ${reviewQueue.length}</div>
+        <div style="margin-top:4px;">${diffBadge(c.difficulty)}</div>
+      </div>
+      <button class="btn" onclick="reviewMode=false;restartGame();" style="font-size:12px;padding:5px 12px;">Exit review</button>
+    </div>
+    ${c.contract?`
+      <button class="contract-toggle" onclick="toggleReviewContract(this)">▼ View contract</button>
+      <div id="rv-contract" style="display:none;">
+        <div class="contract-paper">
+          <div class="contract-header"><div class="contract-title">Contract Document</div><div class="contract-subtitle">Review — Exhibit A</div></div>
+          <div class="contract-body">${c.contract}</div>
+        </div>
+      </div>`:''}
+    <div class="q-card">
+      <div class="q-label">You got this wrong — study the correct answer</div>
+      <div class="q-text">${c.scenario}</div>
+    </div>
+    <div>
+      ${c.options.map((o,i)=>{
+        let cls='answer-btn';
+        if(i===c.answer)cls+=' correct';
+        else if(i===userIdx&&userIdx!==-1)cls+=' wrong';
+        return `<button class="${cls}" disabled style="cursor:default;">
+          <span class="opt-letter">${String.fromCharCode(65+i)}</span>
+          <span>${o}</span>
+        </button>`;
+      }).join('')}
+    </div>
+    <div class="verdict-box wrong" style="margin-top:1rem;">
+      <div class="verdict-title">${userIdx===-1?'Time ran out.':'You chose: '+c.options[userIdx]}</div>
+      <p>${c.explanation}</p>
+    </div>
+    <button class="next-btn" onclick="reviewIdx++;renderReview();" style="margin-top:1rem;">
+      ${reviewIdx<reviewQueue.length-1?'Next wrong answer &rarr;':'Finish review &rarr;'}
+    </button>`;
+}
+
+function toggleReviewContract(btn){
+  const el=document.getElementById('rv-contract');
+  if(!el)return;
+  const open=el.style.display==='block';
+  el.style.display=open?'none':'block';
+  btn.innerHTML=open?'▼ View contract':'▲ Collapse contract';
+}
+
+// ── DRAFT MODE ────────────────────────────────────────────────────────────────
+// ── DRAFT MODE STATE ─────────────────────────────────────────────────────────
+let draftState={scenarioIdx:0,text:'',submitted:false,mode:'draft',timerOn:false,timerLeft:0,timerInterval:null,negotiationLog:[],redlineActive:false};
+
+const DRAFT_MODES=[
+  {id:'draft',label:'Draft mode',desc:'Draft clauses that satisfy every client demand.'},
+  {id:'redline',label:'Redline mode',desc:"The other side sent their draft. Spot and fix the hostile clauses."},
+  {id:'negotiate',label:'Negotiation',desc:'Your client wants X. The other side is pushing back. Hold your ground.'},
+  {id:'speed',label:'Speed draft',desc:'Draft 3 key clauses in 90 seconds. Every second counts.'},
+  {id:'freeform',label:'Open brief',desc:'Client gives you a vague instruction. You decide what to draft.'}
+];
+
+const REDLINE_DRAFTS={
+  0:`SOFTWARE DEVELOPMENT AGREEMENT — DEVELOPER'S DRAFT
+
+1. INTELLECTUAL PROPERTY
+All intellectual property rights in the Software shall remain vested in and be the absolute property of the Developer until payment of all Fees in full. Upon full payment, the Developer grants the Client a non-exclusive licence to use the Software.
+
+2. LIABILITY
+The Developer's total liability for any and all claims shall not exceed £10,000 (ten thousand pounds), regardless of the nature of the claim or the losses suffered by the Client.
+
+3. DELIVERY
+The Developer shall endeavour to deliver the Software by the estimated delivery date. Time shall not be of the essence. No compensation shall be payable for any delay in delivery.
+
+4. TERMINATION
+Either party may terminate this Agreement on 90 days' written notice. On termination by the Client for convenience, the Client shall pay all Fees due for the full remaining contract term.
+
+5. WARRANTIES
+The Developer provides no warranty as to the fitness for purpose, quality or performance of the Software. The Client accepts the Software on an 'as is' basis.`,
+
+  1:`COMMERCIAL LEASE — LANDLORD'S DRAFT
+
+3. BREAK OPTION
+The Landlord may determine this Lease at the end of year 3 by giving not less than 6 months' written notice, provided all rent has been paid and the Premises are in full repair and decoration.
+
+7. RENT REVIEW
+The rent shall be reviewed on the 3rd anniversary of the term to the higher of: (a) the open market rent; or (b) the passing rent increased by 5% per annum compound.
+
+12. ALTERATIONS
+The Tenant shall not make any alterations or additions to the Premises without the Landlord's prior written consent, which the Landlord may withhold in its absolute discretion.
+
+14. REPAIR
+The Tenant shall keep the Premises (including the structure, roof and foundations) in good and substantial repair and condition throughout the Term.
+
+18. ALIENATION
+The Tenant shall not assign, sublet, charge or part with possession of the Premises without the Landlord's prior written consent, which may be withheld at the Landlord's absolute discretion.`,
+
+  2:`EXECUTIVE SERVICE AGREEMENT — EMPLOYER'S DRAFT
+
+7. NOTICE
+Either party may terminate this Agreement by giving not less than 6 (six) months' written notice.
+
+9. PAYMENT IN LIEU OF NOTICE
+The Company may at any time elect to make a payment in lieu of notice equal to the Executive's basic salary only for the unexpired portion of the notice period. Bonus, benefits and incentives are expressly excluded.
+
+15. POST-TERMINATION RESTRICTIONS
+15.1 Non-compete: The Executive shall not, for a period of 12 (twelve) months following termination, engage in any business in competition with the Company anywhere in Europe.
+15.2 Garden leave periods shall not count towards or reduce any post-termination restriction period.
+
+17. CHANGE OF CONTROL
+Unvested awards shall lapse on a change of control unless the Board in its absolute discretion determines otherwise.`,
+
+  3:`AGENCY AGREEMENT — AGENT'S DRAFT
+
+2. APPOINTMENT
+The Principal hereby appoints the Agent as its exclusive agent in the United Kingdom. The Agent shall have authority to negotiate and conclude contracts on behalf of the Principal on the terms agreed between the Principal and the Agent from time to time.
+
+5. COMMISSION
+Commission of 15% shall be payable on all orders introduced by the Agent, whether or not those orders complete. Commission shall accrue on the date of order acceptance.
+
+9. TERMINATION
+Either party may terminate this Agreement on 12 (twelve) months' written notice. No compensation shall be payable on termination save for accrued and unpaid commission.`,
+
+  4:`SHARE PURCHASE AGREEMENT — SELLER'S DRAFT
+
+7. WARRANTIES
+7.1 The Seller's aggregate liability for all warranty claims shall not exceed £500,000 (five hundred thousand pounds).
+7.2 No claim shall be brought after the date 12 months from Completion.
+7.3 No claim may be made unless the amount exceeds £50,000.
+
+8. TAX
+The Seller provides no specific tax indemnity. The Buyer acknowledges it has conducted full due diligence on the Company's tax affairs and accepts the Company as found.
+
+9. ESCROW
+No escrow or retention shall be applicable. The purchase price shall be paid in full on Completion.
+
+11. RESTRICTIONS
+The Seller shall not, for a period of 12 months following Completion, solicit any employee of the Company who earned in excess of £150,000 in the last financial year.`,
+
+  5:`JOINT VENTURE AGREEMENT — INVESTOR'S DRAFT
+
+4. RESERVED MATTERS
+The following matters shall require the prior written consent of the Investor: (a) any commercial decision; (b) hiring or firing of any employee; (c) any contract exceeding £5,000; (d) any change to the business plan; (e) any financing arrangement.
+
+7. DRAG-ALONG
+The Investor may at any time drag the Founder's shares at a price determined by the Investor acting reasonably.
+
+9. CEO APPOINTMENT
+The CEO shall serve at the pleasure of the Board. The Board may remove the CEO at any time by simple majority, without cause and without compensation.
+
+11. INTELLECTUAL PROPERTY
+All IP developed by the JV shall vest in the Investor upon creation and the Investor may assign or licence such IP at its absolute discretion.`
+};
+
+const FREEFORM_BRIEFS=[
+  {title:"The Panicked Founder",scenario:"Your client calls you at 7pm. They have a meeting tomorrow at 9am and have just discovered their co-founder wants to leave and take the company's main client. They need a shareholders' agreement drafted overnight. What key clauses do you put in?",hint:"Think: drag-along, tag-along, leaver provisions, IP assignment, non-solicitation"},
+  {title:"The Unhappy Tenant",scenario:"A tenant contacts you mid-tenancy. Their landlord has told them they can no longer store stock on the premises — but the lease says nothing about this. The landlord claims it's a 'nuisance'. What clause would you have drafted to protect the tenant, and what arguments do you make now?",hint:"Think: quiet enjoyment, derogation from grant, permitted use, nuisance definition"},
+  {title:"The Disputed Bonus",scenario:"A senior employee was told verbally by her manager 'if you hit target this year you'll get £50,000'. She hit target. The company refuses to pay, saying no written bonus scheme was agreed. Draft the clause that should have been in her contract.",hint:"Think: discretionary vs contractual bonus, target definition, payment conditions, pro-rata"},
+  {title:"The Missing Limitation Period",scenario:"A buyer discovers a significant breach of warranty in a share purchase agreement — but it's been 14 months since completion and the agreement said nothing about time limits for claims. What clause should have been there, and what is the buyer's position now?",hint:"Think: Limitation Act 1980 (6 years default), standard market practice (18-24 months), de minimis thresholds"},
+  {title:"The Accidental Joint Venture",scenario:"Two companies have been working together informally for 2 years with no written agreement. They've developed software together, shared costs, and split profits. Now one wants to exit. Draft the key clause that should have governed their relationship from day one.",hint:"Think: IP ownership, profit sharing, exit mechanism, dissolution, non-compete on exit"}
+];
+
+const NEGOTIATION_ROUNDS={
+  0:[
+    {side:'other',msg:"Clause 11 is unacceptable. IP cannot vest on creation — that means you own it before we've even been paid. We need IP to transfer on full payment only."},
+    {side:'other',msg:"Also, your liquidated damages clause of £500/day is a penalty. We won't agree to anything above £100/day. Take it or leave it."},
+    {side:'other',msg:"On the liability cap — £120,000 is our entire fee. That's completely disproportionate. Our standard position is a £10,000 cap. That's industry standard."}
+  ],
+  1:[
+    {side:'other',msg:"An unconditional break clause is simply not on the table. Every lease has conditions. We require: (1) full payment of all sums due, and (2) vacant possession. That's the minimum."},
+    {side:'other',msg:"RPI-capped rent review makes no commercial sense for us. We're a property company. Market review or 3% per annum fixed — those are our two options."},
+    {side:'other',msg:"On alterations — our lender requires us to control what happens to the building. Absolute consent for all alterations is a deal-breaker for us."}
+  ],
+  2:[
+    {side:'other',msg:"Twelve months' notice is completely excessive for a CEO role. The market standard is six months and that's what we're offering. Non-negotiable."},
+    {side:'other',msg:"We cannot include bonus in the PILON calculation. The bonus is discretionary — there's no guaranteed amount to pay. You'd be asking us to pay something that isn't owed."},
+    {side:'other',msg:"Three months for the non-compete is too short. We need at least nine months to protect our legitimate business interests. We're prepared to offer six as a compromise."}
+  ],
+  3:[
+    {side:'other',msg:"Exclusive territory is standard for agency agreements. My client is expected to build the whole UK market from scratch. Without exclusivity there's no deal."},
+    {side:'other',msg:"Commission on cancelled orders is also non-negotiable. My client incurs costs for every lead — they shouldn't lose commission just because the principal won't close the deal."},
+    {side:'other',msg:"Twelve months' notice to terminate is reasonable for a long-term agency relationship. Your three-month proposal would leave my client exposed."}
+  ],
+  4:[
+    {side:'other',msg:"Three years for warranty claims is far too long. The business has been running for five years — we can't keep our founders locked in uncertainty. Twelve months is our position."},
+    {side:'other',msg:"A cap of £8m — the full purchase price — is extreme. We're not insuring the buyer's business. Our standard position is 30% of consideration (£2.4m)."},
+    {side:'other',msg:"The tax covenant request is an overreach. The buyer had six weeks of due diligence. If they didn't spot a tax issue, that's their problem. We gave full disclosure."}
+  ],
+  5:[
+    {side:'other',msg:"Our fund's LPs require us to have veto rights on all material decisions. That's a hard requirement. We can't invest without board control."},
+    {side:'other',msg:"The drag-along provision needs to work at any price. We need a clean exit. A 3x floor price would make the company unsaleable if conditions change."},
+    {side:'other',msg:"The CEO removal clause — frankly, if the founder isn't performing, the investors need to be able to act. You can't tie our hands completely."}
+  ]
+};
+
+// ── DRAFT MODE RENDER ─────────────────────────────────────────────────────────
+function renderDraft(){
+  const el=document.getElementById('draft-area');
+  if(!el)return;
+  if(draftState.submitted){showDraftResult();return;}
+  const s=DRAFT_SCENARIOS[draftState.scenarioIdx];
+  const m=draftState.mode;
+
+  if(m==='redline')return renderRedlineMode(s);
+  if(m==='negotiate')return renderNegotiateMode(s);
+  if(m==='speed')return renderSpeedMode(s);
+  if(m==='freeform')return renderFreeformMode(s);
+  renderStandardDraft(s);
+}
+
+function renderStandardDraft(s){
+  const el=document.getElementById('draft-area');
+  const text=draftState.text||'';
+  const tl=text.toLowerCase();
+  let met=0;
+  s.demands.forEach(d=>{if(d.keywords.some(k=>tl.includes(k.toLowerCase())))met++;});
+
+  el.innerHTML=`
+    ${modeSelector(s)}
+    <div>
+      <div class="draft-header">
+        <div><div class="draft-title">${s.title}</div><div class="draft-sub">${s.client} / ${s.other}</div></div>
+        <div style="text-align:right;"><div style="font-family:'Playfair Display',serif;font-size:24px;color:var(--gold);">${met}/${s.demands.length}</div><div style="font-size:10px;color:rgba(255,255,255,0.4);letter-spacing:0.08em;text-transform:uppercase;">demands met</div></div>
+      </div>
+      <div class="draft-body">
+        <p style="font-size:13px;color:var(--ink2);line-height:1.7;margin-bottom:1rem;font-style:italic;">${s.brief}</p>
+        <div style="background:rgba(201,168,76,0.12);border:1px solid rgba(201,168,76,0.3);border-radius:4px;padding:10px 14px;margin-bottom:1rem;">
+          <p style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#7c4a00;margin-bottom:4px;">Client persona</p>
+          <p style="font-size:13px;color:var(--ink2);font-style:italic;">${s.persona}</p>
+        </div>
+        <p style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--ink3);margin-bottom:8px;">Client demands</p>
+        <div id="demand-list">
+          ${s.demands.map(d=>{const f=d.keywords.some(k=>tl.includes(k.toLowerCase()));return`<div class="demand-row"><div class="demand-icon ${f?'d-met':'d-pending'}">${f?'✓':'○'}</div><div class="demand-text">${d.text}</div></div>`;}).join('')}
+        </div>
+      </div>
+      <textarea class="draft-textarea" id="draft-text" rows="16" placeholder="Draft your contract clauses here. Number each clause. Be precise — vague drafting will cost your client.&#10;&#10;Example:&#10;1. INTELLECTUAL PROPERTY&#10;All intellectual property rights in the Software shall vest in the Client immediately upon creation..." oninput="liveScan()">${text}</textarea>
+      <div class="action-bar">
+        <button class="btn btn-gold" onclick="submitDraft()">Submit for marking</button>
+        <button class="btn" onclick="clearDraft()">Clear</button>
+        <button class="btn" onclick="draftState.mode='redline';draftState.text='';renderDraft();" style="font-size:12px;">Try redline mode ›</button>
+        <span style="font-size:12px;color:var(--ink3);font-style:italic;margin-left:auto;">Demands met: <strong id="live-count">${met}</strong> / ${s.demands.length}</span>
+      </div>
+    </div>`;
+}
+
+function renderRedlineMode(s){
+  const el=document.getElementById('draft-area');
+  const originalDraft=REDLINE_DRAFTS[draftState.scenarioIdx]||REDLINE_DRAFTS[0];
+  const text=draftState.text||'';
+
+  el.innerHTML=`
+    ${modeSelector(s)}
+    <div>
+      <div class="draft-header">
+        <div><div class="draft-title">Redline: ${s.title}</div><div class="draft-sub">The other side sent this draft. Your job: fix it.</div></div>
+        <div style="text-align:right;font-size:11px;color:rgba(255,255,255,0.5);max-width:160px;line-height:1.5;">Identify and correct every hostile clause. Then draft replacements.</div>
+      </div>
+      <div class="draft-body">
+        <p style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--seal);margin-bottom:6px;">Their draft — read carefully</p>
+        <pre style="font-family:'EB Garamond',serif;font-size:13px;color:var(--ink2);white-space:pre-wrap;line-height:1.8;background:var(--paper2);padding:1rem 1.25rem;border:1px solid var(--border);border-left:3px solid var(--seal);margin-bottom:1rem;">${originalDraft}</pre>
+        <div style="background:#FCEBEB;border:1px solid #F09595;border-radius:4px;padding:10px 14px;margin-bottom:1rem;">
+          <p style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#791F1F;margin-bottom:4px;">Hostile clauses to fix</p>
+          ${s.redlines.map(r=>`<p style="font-size:13px;color:#5c1010;margin-bottom:3px;">• ${r}</p>`).join('')}
+        </div>
+      </div>
+      <textarea class="draft-textarea" id="draft-text" rows="16" placeholder="Rewrite the hostile clauses here. For each clause you fix, write:&#10;&#10;CLAUSE [N] — REDLINED&#10;Original: [their version]&#10;Revised: [your version]&#10;Reason: [why yours protects the client]" oninput="updateRedlineCount()">${text}</textarea>
+      <div class="action-bar">
+        <button class="btn btn-gold" onclick="submitRedline()">Submit redline</button>
+        <button class="btn" onclick="clearDraft()">Clear</button>
+        <span style="font-size:12px;color:var(--ink3);font-style:italic;margin-left:auto;" id="redline-count">Clauses redlined: 0 / ${s.redlines.length}</span>
+      </div>
+    </div>`;
+  updateRedlineCount();
+}
+
+function updateRedlineCount(){
+  const el=document.getElementById('draft-text');
+  const counter=document.getElementById('redline-count');
+  if(!el||!counter)return;
+  draftState.text=el.value;
+  const text=el.value.toLowerCase();
+  const s=DRAFT_SCENARIOS[draftState.scenarioIdx];
+  // Count how many hostile clauses they've addressed
+  let count=0;
+  s.redlines.forEach(r=>{
+    const key=r.toLowerCase().split(' ').slice(0,3).join(' ');
+    if(text.includes('redlined')||text.includes('revised')||text.includes('replace')||text.includes(key))count++;
+  });
+  counter.textContent=`Clauses redlined: ${Math.min(count,s.redlines.length)} / ${s.redlines.length}`;
+}
+
+function submitRedline(){
+  const el=document.getElementById('draft-text');
+  if(!el||el.value.trim().length<100){alert('Please redline the hostile clauses before submitting.');return;}
+  draftState.text=el.value;
+  draftState.submitted=true;
+  draftState.mode='redline';
+  showDraftResult();
+}
+
+function renderNegotiateMode(s){
+  const el=document.getElementById('draft-area');
+  const rounds=NEGOTIATION_ROUNDS[draftState.scenarioIdx]||NEGOTIATION_ROUNDS[0];
+  const log=draftState.negotiationLog||[];
+  const currentRound=log.filter(m=>m.side==='you').length;
+  const done=currentRound>=rounds.length;
+
+  el.innerHTML=`
+    ${modeSelector(s)}
+    <div>
+      <div class="draft-header">
+        <div><div class="draft-title">Negotiation: ${s.title}</div><div class="draft-sub">${s.persona}</div></div>
+        <div style="text-align:right;"><div style="font-family:'Playfair Display',serif;font-size:20px;color:var(--gold);">${currentRound}/${rounds.length}</div><div style="font-size:10px;color:rgba(255,255,255,0.4);text-transform:uppercase;letter-spacing:0.08em;">rounds</div></div>
+      </div>
+      <div class="draft-body">
+        <p style="font-size:13px;color:var(--ink2);margin-bottom:1rem;font-style:italic;">${s.brief}</p>
+        <div id="negotiation-log" style="max-height:320px;overflow-y:auto;border:1px solid var(--border);border-radius:4px;padding:1rem;background:var(--paper2);margin-bottom:1rem;">
+          ${rounds.slice(0,currentRound+1).map((r,i)=>{
+            const youMsg=log.find((m,mi)=>m.side==='you'&&m.round===i);
+            return`
+              <div style="margin-bottom:1rem;">
+                <div style="display:flex;align-items:flex-start;gap:8px;margin-bottom:8px;">
+                  <div style="min-width:60px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--seal);padding-top:2px;">Them</div>
+                  <div style="background:var(--paper);border:1px solid var(--border);border-left:2px solid var(--seal);border-radius:4px;padding:10px 12px;font-size:13px;color:var(--ink2);line-height:1.6;flex:1;">${r.msg}</div>
+                </div>
+                ${youMsg?`<div style="display:flex;align-items:flex-start;gap:8px;flex-direction:row-reverse;">
+                  <div style="min-width:60px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--green);padding-top:2px;text-align:right;">You</div>
+                  <div style="background:#EAF3DE;border:1px solid #97C459;border-right:2px solid var(--green);border-radius:4px;padding:10px 12px;font-size:13px;color:#1b3a1e;line-height:1.6;flex:1;">${youMsg.text}</div>
+                </div>`:''}
+              </div>`;
+          }).join('')}
+          ${done?`<div style="text-align:center;padding:1rem;font-style:italic;color:var(--ink3);">Negotiation complete.</div>`:''}
+        </div>
+        ${!done?`
+          <p style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--ink3);margin-bottom:6px;">Your response — round ${currentRound+1} of ${rounds.length}</p>
+          <textarea id="nego-text" style="width:100%;min-height:120px;padding:12px;font-size:13px;font-family:'EB Garamond',serif;color:var(--ink);background:var(--paper);border:1px solid var(--border);border-radius:4px;outline:none;resize:vertical;line-height:1.7;" placeholder="Respond to their position. Be firm but professional. Justify your client's position with legal and commercial arguments..."></textarea>
+          <div class="action-bar" style="margin-top:0;">
+            <button class="btn btn-gold" onclick="submitNegoRound(${currentRound})">Send response</button>
+            <button class="btn" onclick="clearDraft()">Start over</button>
+          </div>`:`
+          <div class="action-bar">
+            <button class="btn btn-gold" onclick="submitNegotiation()">Submit for feedback</button>
+            <button class="btn" onclick="clearDraft()">Start over</button>
+          </div>`}
+      </div>
+    </div>`;
+
+  // Scroll log to bottom
+  setTimeout(()=>{const l=document.getElementById('negotiation-log');if(l)l.scrollTop=l.scrollHeight;},50);
+}
+
+function submitNegoRound(roundIdx){
+  const el=document.getElementById('nego-text');
+  if(!el||el.value.trim().length<30){alert('Please write a response before continuing.');return;}
+  if(!draftState.negotiationLog)draftState.negotiationLog=[];
+  draftState.negotiationLog.push({side:'you',round:roundIdx,text:el.value.trim()});
+  renderNegotiateMode(DRAFT_SCENARIOS[draftState.scenarioIdx]);
+}
+
+function submitNegotiation(){
+  draftState.submitted=true;
+  draftState.mode='negotiate';
+  showDraftResult();
+}
+
+function renderSpeedMode(s){
+  const el=document.getElementById('draft-area');
+  const SPEED_TIME=90;
+  if(!draftState.timerOn){
+    el.innerHTML=`
+      ${modeSelector(s)}
+      <div class="draft-header">
+        <div><div class="draft-title">Speed Draft: ${s.title}</div><div class="draft-sub">90 seconds. 3 key clauses. Clock starts when you click.</div></div>
+      </div>
+      <div class="draft-body" style="text-align:center;padding:2rem 1rem;">
+        <div style="font-family:'Playfair Display',serif;font-size:18px;margin-bottom:1rem;">Draft these 3 clauses in 90 seconds:</div>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:2rem;text-align:left;max-width:500px;margin-left:auto;margin-right:auto;">
+          ${s.demands.slice(0,3).map((d,i)=>`<div style="background:var(--paper2);border:1px solid var(--border);border-radius:4px;padding:10px 14px;font-size:13px;">${i+1}. ${d.text}</div>`).join('')}
+        </div>
+        <button class="btn btn-gold" style="font-size:15px;padding:12px 32px;" onclick="startSpeedDraft()">Start the clock →</button>
+      </div>`;
+    return;
+  }
+  const left=draftState.timerLeft;
+  const pct=Math.round((left/SPEED_TIME)*100);
+  const col=left<=15?'var(--seal)':left<=30?'#7c4a00':'var(--green)';
+  el.innerHTML=`
+    ${modeSelector(s)}
+    <div>
+      <div class="draft-header" style="background:${left<=15?'var(--seal)':'var(--ink)'};">
+        <div><div class="draft-title">Speed Draft: ${s.title}</div><div style="font-size:11px;color:rgba(255,255,255,0.5);">Draft ${s.demands.slice(0,3).map(d=>d.id).join(', ')}</div></div>
+        <div style="text-align:right;">
+          <div style="font-family:'Playfair Display',serif;font-size:32px;font-weight:700;color:${left<=15?'white':'var(--gold)'};" id="speed-timer">${left}s</div>
+          <div style="width:80px;height:4px;background:rgba(255,255,255,0.2);border-radius:2px;overflow:hidden;margin-left:auto;margin-top:4px;">
+            <div style="height:100%;background:${col};width:${pct}%;transition:width 0.9s linear;border-radius:2px;"></div>
+          </div>
+        </div>
+      </div>
+      <div class="draft-body" style="padding:0.75rem 1.25rem;">
+        ${s.demands.slice(0,3).map((d,i)=>`<div style="font-size:12px;color:var(--ink3);margin-bottom:4px;">${i+1}. ${d.text}</div>`).join('')}
+      </div>
+      <textarea class="draft-textarea" id="draft-text" rows="14" placeholder="Type fast. Draft all three clauses. Go." oninput="draftState.text=this.value;" autofocus>${draftState.text||''}</textarea>
+      <div class="action-bar">
+        <button class="btn btn-gold" onclick="submitSpeedDraft()">Submit early</button>
+        <button class="btn" onclick="draftState.timerOn=false;clearInterval(draftState.timerInterval);clearDraft();">Restart</button>
+      </div>
+    </div>`;
+  document.getElementById('draft-text')&&document.getElementById('draft-text').focus();
+}
+
+function startSpeedDraft(){
+  const SPEED_TIME=90;
+  draftState.timerOn=true;
+  draftState.timerLeft=SPEED_TIME;
+  draftState.text='';
+  clearInterval(draftState.timerInterval);
+  draftState.timerInterval=setInterval(()=>{
+    draftState.timerLeft--;
+    const el=document.getElementById('speed-timer');
+    if(el)el.textContent=draftState.timerLeft+'s';
+    const bar=document.querySelector('.draft-header div[style*="width"]');
+    if(bar)bar.style.width=Math.round((draftState.timerLeft/SPEED_TIME)*100)+'%';
+    const txt=document.getElementById('draft-text');
+    if(txt)draftState.text=txt.value;
+    if(draftState.timerLeft<=0){
+      clearInterval(draftState.timerInterval);
+      draftState.timerOn=false;
+      draftState.submitted=true;
+      draftState.mode='speed';
+      showDraftResult();
+    }
+  },1000);
+  renderSpeedMode(DRAFT_SCENARIOS[draftState.scenarioIdx]);
+}
+
+function submitSpeedDraft(){
+  clearInterval(draftState.timerInterval);
+  draftState.timerOn=false;
+  const el=document.getElementById('draft-text');
+  if(el)draftState.text=el.value;
+  if(!draftState.text||draftState.text.trim().length<50){alert('Draft at least one clause before submitting.');return;}
+  draftState.submitted=true;
+  draftState.mode='speed';
+  showDraftResult();
+}
+
+function renderFreeformMode(s){
+  const el=document.getElementById('draft-area');
+  const freeIdx=draftState.freeformIdx||0;
+  const brief=FREEFORM_BRIEFS[freeIdx%FREEFORM_BRIEFS.length];
+  const text=draftState.text||'';
+
+  el.innerHTML=`
+    ${modeSelector(s)}
+    <div>
+      <div class="draft-header">
+        <div><div class="draft-title">${brief.title}</div><div class="draft-sub">Open brief — you decide what to draft</div></div>
+        <button onclick="draftState.freeformIdx=((draftState.freeformIdx||0)+1);draftState.text='';renderFreeformMode(DRAFT_SCENARIOS[draftState.scenarioIdx]);" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);border-radius:4px;padding:6px 12px;font-size:11px;color:rgba(255,255,255,0.6);cursor:pointer;letter-spacing:0.06em;text-transform:uppercase;">New brief</button>
+      </div>
+      <div class="draft-body">
+        <p style="font-size:14px;color:var(--ink);line-height:1.8;margin-bottom:1rem;">${brief.scenario}</p>
+        <div style="background:var(--paper2);border:1px solid var(--border);border-left:2px solid var(--gold);padding:10px 14px;border-radius:0;margin-bottom:1rem;">
+          <p style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--ink3);margin-bottom:4px;">Hints</p>
+          <p style="font-size:13px;color:var(--ink3);font-style:italic;">${brief.hint}</p>
+        </div>
+      </div>
+      <textarea class="draft-textarea" id="draft-text" rows="16" placeholder="There's no checklist here. Draft whatever you think is needed. Be comprehensive. The quality of your reasoning matters as much as the clauses themselves." oninput="draftState.text=this.value;">${text}</textarea>
+      <div class="action-bar">
+        <button class="btn btn-gold" onclick="submitFreeform()">Submit for AI review ↗</button>
+        <button class="btn" onclick="clearDraft()">Clear</button>
+      </div>
+    </div>`;
+}
+
+function submitFreeform(){
+  const el=document.getElementById('draft-text');
+  if(!el||el.value.trim().length<100){alert('Please write a substantive response before submitting.');return;}
+  draftState.text=el.value;
+  draftState.submitted=true;
+  draftState.mode='freeform';
+  showDraftResult();
+}
+
+function modeSelector(s){
+  return`
+    <div class="sc-tabs" style="margin-bottom:1rem;">
+      ${DRAFT_SCENARIOS.map((sc,i)=>`<button class="sc-tab ${i===draftState.scenarioIdx?'active':''}" onclick="selectScenario(${i})">${sc.title}</button>`).join('')}
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1rem;">
+      ${DRAFT_MODES.map(m=>`<button onclick="setDraftMode('${m.id}')" title="${m.desc}" style="padding:5px 12px;font-size:11px;font-family:'EB Garamond',serif;cursor:pointer;border-radius:20px;border:1px solid ${draftState.mode===m.id?'var(--ink)':'var(--border)'};background:${draftState.mode===m.id?'var(--ink)':'var(--paper)'};color:${draftState.mode===m.id?'var(--gold)':'var(--ink3)'};">${m.label}</button>`).join('')}
+    </div>`;
+}
+
+function setDraftMode(m){
+  clearInterval(draftState.timerInterval);
+  draftState={scenarioIdx:draftState.scenarioIdx,text:'',submitted:false,mode:m,timerOn:false,timerLeft:0,timerInterval:null,negotiationLog:[]};
+  renderDraft();
+}
+
+function liveScan(){
+  const s=DRAFT_SCENARIOS[draftState.scenarioIdx];
+  const el=document.getElementById('draft-text');
+  if(!el)return;
+  draftState.text=el.value;
+  const tl=el.value.toLowerCase();
+  let met=0;
+  const dl=document.getElementById('demand-list');
+  if(dl){dl.innerHTML=s.demands.map(d=>{const f=d.keywords.some(k=>tl.includes(k.toLowerCase()));if(f)met++;return`<div class="demand-row"><div class="demand-icon ${f?'d-met':'d-pending'}">${f?'✓':'○'}</div><div class="demand-text">${d.text}</div></div>`;}).join('');}
+  else{s.demands.forEach(d=>{if(d.keywords.some(k=>tl.includes(k.toLowerCase())))met++;});}
+  const lc=document.getElementById('live-count');
+  if(lc)lc.textContent=met;
+}
+
+function selectScenario(i){
+  clearInterval(draftState.timerInterval);
+  draftState={scenarioIdx:i,text:'',submitted:false,mode:draftState.mode||'draft',timerOn:false,timerLeft:0,timerInterval:null,negotiationLog:[]};
+  renderDraft();
+}
+function clearDraft(){
+  clearInterval(draftState.timerInterval);
+  draftState={...draftState,text:'',submitted:false,timerOn:false,timerLeft:0,timerInterval:null,negotiationLog:[]};
+  renderDraft();
+}
+function submitDraft(){
+  const el=document.getElementById('draft-text');
+  if(!el||el.value.trim().length<80){alert('Please draft some contract clauses before submitting.');return;}
+  draftState.text=el.value;
+  draftState.submitted=true;
+  draftState.mode=draftState.mode||'draft';
+  showDraftResult();
+}
+function redraft(){draftState.submitted=false;renderDraft();}
+
+// ── DRAFT RESULT ─────────────────────────────────────────────────────────────
+function showDraftResult(){
+  const el=document.getElementById('draft-area');
+  if(!el)return;
+  const s=DRAFT_SCENARIOS[draftState.scenarioIdx];
+  const m=draftState.mode;
+
+  if(m==='negotiate'){showNegotiationResult(s,el);return;}
+  if(m==='freeform'){showFreeformResult(s,el);return;}
+
+  // Standard / redline / speed all use demand-based scoring
+  const tl=draftState.text.toLowerCase();
+  const demandsToCheck=m==='speed'?s.demands.slice(0,3):s.demands;
+  let met=0;
+  const results=demandsToCheck.map(d=>{const f=d.keywords.some(k=>tl.includes(k.toLowerCase()));if(f)met++;return{...d,met:f};});
+  const pct=Math.round((met/demandsToCheck.length)*100);
+  let verdict,col;
+  if(pct===100){verdict="Flawless — your client is fully protected.";col="var(--green)";}
+  else if(pct>=60){verdict="Solid draft — a few gaps to close.";col="#7c4a00";}
+  else{verdict="Your client is exposed — review the missed demands.";col="var(--seal)";}
+
+  const modeLabel=m==='redline'?'Redline Report':m==='speed'?'Speed Draft Result':'Marking Report';
+  const speedBonus=m==='speed'?`<div style="font-size:12px;color:var(--ink3);margin-top:4px;">Time remaining: ${draftState.timerLeft}s</div>`:'';
+
+  el.innerHTML=`
+    <div class="contract-paper">
+      <div class="contract-header"><div class="contract-title">${s.title}</div><div class="contract-subtitle">${modeLabel} — ${s.client}</div></div>
+      <div style="text-align:center;padding:1rem 0 1.5rem;">
+        <div style="font-family:'Playfair Display',serif;font-size:56px;font-weight:700;">${pct}%</div>
+        <div style="font-size:14px;color:var(--ink3);">${met} of ${demandsToCheck.length} demands met</div>
+        ${speedBonus}
+        <div style="font-family:'Playfair Display',serif;font-size:17px;font-style:italic;margin-top:8px;color:${col};">${verdict}</div>
+      </div>
+      <div style="margin-bottom:1.5rem;">
+        ${results.map(d=>`
+          <div class="demand-row">
+            <div class="demand-icon ${d.met?'d-met':'d-missed'}">${d.met?'✓':'✗'}</div>
+            <div style="flex:1;">
+              <div class="demand-text" style="color:var(--ink);">${d.text}</div>
+              ${!d.met&&MODEL_CLAUSES[d.id]?`
+                <div style="font-size:11px;color:var(--seal);margin-top:3px;margin-bottom:4px;">Not found in your draft.</div>
+                <details style="margin-top:4px;">
+                  <summary style="font-size:11px;color:var(--ink3);cursor:pointer;letter-spacing:0.05em;text-transform:uppercase;">Show model clause</summary>
+                  <pre style="font-size:12px;color:var(--ink2);white-space:pre-wrap;line-height:1.7;background:var(--paper2);padding:10px 12px;border:1px solid var(--border);border-left:2px solid var(--gold);margin-top:6px;font-family:'EB Garamond',serif;">${MODEL_CLAUSES[d.id]}</pre>
+                </details>`:''}
+            </div>
+          </div>`).join('')}
+      </div>
+      <div style="margin-bottom:1rem;">
+        <p style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--ink3);margin-bottom:8px;">Your draft</p>
+        <pre style="font-family:'EB Garamond',serif;font-size:13px;color:var(--ink2);white-space:pre-wrap;line-height:1.8;background:var(--paper2);padding:1.25rem;border:1px solid var(--border);border-radius:4px;">${draftState.text}</pre>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="btn btn-gold" onclick="redraft()">Try again</button>
+        <button class="btn" onclick="setDraftMode('${m==='speed'?'draft':m==='redline'?'draft':'redline'}')">Try ${m==='speed'?'full draft':m==='redline'?'full draft':'redline mode'} ›</button>
+        <button class="btn btn-dark" onclick="selectScenario(${(draftState.scenarioIdx+1)%DRAFT_SCENARIOS.length})">Next scenario →</button>
+      </div>
+    </div>`;
+}
+
+function showNegotiationResult(s,el){
+  const log=draftState.negotiationLog||[];
+  const rounds=NEGOTIATION_ROUNDS[draftState.scenarioIdx]||[];
+  const answered=log.filter(m=>m.side==='you').length;
+
+  el.innerHTML=`
+    <div class="contract-paper">
+      <div class="contract-header">
+        <div class="contract-title">Negotiation transcript</div>
+        <div class="contract-subtitle">${s.title} — ${s.client}</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:1.5rem;padding:1rem;background:var(--paper2);border:1px solid var(--border);border-radius:4px;">
+        <div style="flex:1;">
+          <p style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--ink3);margin-bottom:3px;">Rounds completed</p>
+          <p style="font-family:'Playfair Display',serif;font-size:22px;font-weight:700;">${answered} / ${rounds.length}</p>
+        </div>
+        <div id="nego-score-box" style="text-align:right;min-width:80px;">
+          <p style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--ink3);margin-bottom:3px;">Overall rating</p>
+          <p style="font-family:'Playfair Display',serif;font-size:18px;font-style:italic;color:var(--ink3);">Analysing...</p>
+        </div>
+      </div>
+
+      <div id="nego-rounds-feedback">
+        ${rounds.map((r,i)=>{
+          const youMsg=log.find(m=>m.side==='you'&&m.round===i);
+          return`
+            <div class="nego-round-block" id="nego-round-${i}" style="margin-bottom:1.5rem;border:1px solid var(--border);border-radius:4px;overflow:hidden;">
+              <div style="background:var(--paper2);padding:8px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;">
+                <span style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--ink3);">Round ${i+1}</span>
+                <span id="round-rating-${i}" style="font-size:11px;color:var(--ink3);font-style:italic;">reviewing...</span>
+              </div>
+              <div style="padding:12px 14px;">
+                <div style="background:var(--paper2);border-left:2px solid var(--seal);padding:10px 12px;margin-bottom:10px;font-size:13px;color:var(--ink2);line-height:1.6;">${r.msg}</div>
+                ${youMsg
+                  ? `<div style="background:#EAF3DE;border-right:2px solid var(--green);padding:10px 12px;text-align:right;font-size:13px;color:#1b3a1e;line-height:1.6;margin-bottom:10px;">${youMsg.text}</div>
+                     <div id="round-feedback-${i}" style="font-size:13px;color:var(--ink3);font-style:italic;padding:8px 4px;">Generating feedback...</div>`
+                  : `<div style="color:var(--ink3);font-style:italic;font-size:12px;padding:4px 0;">No response given — round skipped.</div>
+                     <div id="round-feedback-${i}"></div>`
+                }
+              </div>
+            </div>`;
+        }).join('')}
+      </div>
+
+      <div id="nego-overall-feedback" style="margin-top:1rem;display:none;">
+        <div style="border-top:1.5px solid var(--ink);padding-top:1.25rem;margin-top:1.25rem;">
+          <p style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--ink3);margin-bottom:8px;">Overall assessment</p>
+          <div id="nego-overall-text" style="font-family:'EB Garamond',serif;font-size:14px;color:var(--ink2);line-height:1.9;"></div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:1.5rem;">
+        <button class="btn btn-gold" onclick="redraft()">Try again</button>
+        <button class="btn btn-dark" onclick="selectScenario(${(draftState.scenarioIdx+1)%DRAFT_SCENARIOS.length})">Next scenario →</button>
+      </div>
+    </div>`;
+
+  // Kick off AI feedback
+  callNegoFeedback(s, rounds, log, answered);
+}
+
+async function callNegoFeedback(s, rounds, log, answered){
+  if(answered===0){
+    const sb=document.getElementById('nego-score-box');
+    if(sb)sb.innerHTML=`<p style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--ink3);margin-bottom:3px;">Overall rating</p><p style="font-family:'Playfair Display',serif;font-size:16px;color:var(--seal);font-style:italic;">No responses given</p>`;
+    rounds.forEach((_,i)=>{
+      const el=document.getElementById(`round-feedback-${i}`);
+      if(el)el.innerHTML='';
+      const rel=document.getElementById(`round-rating-${i}`);
+      if(rel)rel.textContent='skipped';
+    });
+    return;
+  }
+
+  // Build transcript for the AI
+  const transcript=rounds.map((r,i)=>{
+    const you=log.find(m=>m.side==='you'&&m.round===i);
+    return `ROUND ${i+1}\nOpposing counsel: "${r.msg}"\nYour response: "${you?you.text:'[No response given]'}"`;
+  }).join('\n\n');
+
+  const systemPrompt=`You are a senior partner at a City law firm giving detailed feedback to a junior solicitor after a contract negotiation exercise.
+
+The junior was representing: ${s.client}
+Opposing counsel represented: ${s.other}
+Context: ${s.brief}
+The opposing counsel's persona: ${s.persona}
+
+You must respond with ONLY valid JSON in this exact structure (no markdown, no backticks, no preamble):
+{
+  "overallRating": "one of: Unacceptable / Needs Improvement / Satisfactory / Good / Excellent",
+  "overallScore": 0-100,
+  "overallComment": "2-3 sentence overall assessment of how the junior performed across all rounds",
+  "strengths": ["strength 1", "strength 2"],
+  "weaknesses": ["weakness 1", "weakness 2"],
+  "keyAdvice": "One concrete piece of advice for their next negotiation",
+  "rounds": [
+    {
+      "rating": "one of: Weak / Passable / Good / Strong",
+      "feedback": "2 sentences: what they did well and what was missing or could be sharper in this specific round"
+    }
+  ]
+}
+
+Be direct and specific. Reference their actual words. Don't be vague. The feedback should feel like a real partner debrief.`;
+
+  try{
+    const resp=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1200,
+        system:systemPrompt,
+        messages:[{role:'user',content:`Here is the negotiation transcript:\n\n${transcript}`}]
+      })
+    });
+    const data=await resp.json();
+    const raw=data.content&&data.content[0]&&data.content[0].text?data.content[0].text:'{}';
+    let parsed;
+    try{parsed=JSON.parse(raw.trim());}
+    catch(e){parsed=null;}
+
+    if(!parsed){
+      // Fallback: show raw text
+      const sb=document.getElementById('nego-score-box');
+      if(sb)sb.innerHTML=`<p style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--ink3);margin-bottom:3px;">Overall rating</p><p style="font-family:'Playfair Display',serif;font-size:14px;color:var(--ink2);">See below</p>`;
+      const ov=document.getElementById('nego-overall-text');
+      if(ov){ov.textContent=raw;document.getElementById('nego-overall-feedback').style.display='block';}
+      return;
+    }
+
+    // Rating colour
+    const ratingCol={
+      'Excellent':'var(--green)','Good':'#2e7d32',
+      'Satisfactory':'#7c4a00','Needs Improvement':'var(--seal)',
+      'Unacceptable':'var(--seal)'
+    };
+    const roundRatingCol={'Strong':'var(--green)','Good':'#3a7d32','Passable':'#7c4a00','Weak':'var(--seal)'};
+
+    // Update score box
+    const sb=document.getElementById('nego-score-box');
+    if(sb)sb.innerHTML=`
+      <p style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--ink3);margin-bottom:3px;">Overall rating</p>
+      <p style="font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:${ratingCol[parsed.overallRating]||'var(--ink)'};">${parsed.overallScore||'—'}%</p>
+      <p style="font-size:12px;color:${ratingCol[parsed.overallRating]||'var(--ink3)'};">${parsed.overallRating}</p>`;
+
+    // Per-round feedback
+    (parsed.rounds||[]).forEach((rf,i)=>{
+      const fel=document.getElementById(`round-feedback-${i}`);
+      const rel=document.getElementById(`round-rating-${i}`);
+      const you=log.find(m=>m.side==='you'&&m.round===i);
+      if(!you){
+        if(rel)rel.textContent='skipped';
+        if(fel)fel.innerHTML='';
+        return;
+      }
+      if(rel){
+        rel.style.color=roundRatingCol[rf.rating]||'var(--ink3)';
+        rel.style.fontWeight='700';
+        rel.textContent=rf.rating||'—';
+      }
+      if(fel){
+        fel.style.display='block';
+        fel.style.fontStyle='normal';
+        fel.innerHTML=`
+          <div style="background:var(--paper2);border-radius:4px;padding:10px 12px;border-left:2px solid ${roundRatingCol[rf.rating]||'var(--border)'};">
+            <p style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--ink3);margin-bottom:5px;">Partner feedback</p>
+            <p style="font-size:13px;color:var(--ink2);line-height:1.7;">${rf.feedback||''}</p>
+          </div>`;
+      }
+    });
+
+    // Overall assessment
+    const ov=document.getElementById('nego-overall-feedback');
+    const ot=document.getElementById('nego-overall-text');
+    if(ov&&ot){
+      ot.innerHTML=`
+        <p style="margin-bottom:1rem;color:var(--ink);font-size:14px;line-height:1.8;">${parsed.overallComment||''}</p>
+        ${parsed.strengths&&parsed.strengths.length?`
+          <div style="margin-bottom:1rem;">
+            <p style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--green);margin-bottom:6px;">What you did well</p>
+            ${parsed.strengths.map(s=>`<div style="display:flex;gap:8px;align-items:flex-start;margin-bottom:5px;"><span style="color:var(--green);font-weight:700;margin-top:1px;">+</span><span style="font-size:13px;color:var(--ink2);line-height:1.6;">${s}</span></div>`).join('')}
+          </div>`:''}
+        ${parsed.weaknesses&&parsed.weaknesses.length?`
+          <div style="margin-bottom:1rem;">
+            <p style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--seal);margin-bottom:6px;">Where you need to improve</p>
+            ${parsed.weaknesses.map(w=>`<div style="display:flex;gap:8px;align-items:flex-start;margin-bottom:5px;"><span style="color:var(--seal);font-weight:700;margin-top:1px;">−</span><span style="font-size:13px;color:var(--ink2);line-height:1.6;">${w}</span></div>`).join('')}
+          </div>`:''}
+        ${parsed.keyAdvice?`
+          <div style="background:var(--paper2);border:1px solid var(--border);border-left:3px solid var(--gold);padding:12px 14px;border-radius:0;margin-top:1rem;">
+            <p style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--ink3);margin-bottom:5px;">Key advice for next time</p>
+            <p style="font-size:13px;color:var(--ink);line-height:1.7;font-style:italic;">${parsed.keyAdvice}</p>
+          </div>`:''}`;
+      ov.style.display='block';
+    }
+
+  }catch(err){
+    const sb=document.getElementById('nego-score-box');
+    if(sb)sb.innerHTML=`<p style="font-size:12px;color:var(--seal);">AI feedback unavailable</p>`;
+    rounds.forEach((_,i)=>{
+      const el=document.getElementById(`round-feedback-${i}`);
+      if(el)el.innerHTML='';
+      const rel=document.getElementById(`round-rating-${i}`);
+      if(rel)rel.textContent='—';
+    });
+  }
+}
+
+function showFreeformResult(s,el){
+  const freeIdx=draftState.freeformIdx||0;
+  const brief=FREEFORM_BRIEFS[freeIdx%FREEFORM_BRIEFS.length];
+  el.innerHTML=`
+    <div class="contract-paper">
+      <div class="contract-header">
+        <div class="contract-title">Open Brief — AI Review</div>
+        <div class="contract-subtitle">${brief.title}</div>
+      </div>
+      <div id="ai-review-area" style="min-height:200px;display:flex;align-items:center;justify-content:center;">
+        <div style="text-align:center;">
+          <div style="font-family:'Playfair Display',serif;font-size:16px;color:var(--ink3);font-style:italic;margin-bottom:8px;">Counsel is reviewing your draft...</div>
+          <div style="width:40px;height:40px;border:2px solid var(--border);border-top-color:var(--gold);border-radius:50%;animation:spin 0.8s linear infinite;margin:0 auto;"></div>
+        </div>
+      </div>
+      <div style="margin-top:1.5rem;">
+        <p style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--ink3);margin-bottom:8px;">Your draft</p>
+        <pre style="font-family:'EB Garamond',serif;font-size:13px;color:var(--ink2);white-space:pre-wrap;line-height:1.8;background:var(--paper2);padding:1.25rem;border:1px solid var(--border);border-radius:4px;">${draftState.text}</pre>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:1rem;">
+        <button class="btn btn-gold" onclick="redraft()">Try again</button>
+        <button class="btn btn-dark" onclick="draftState.freeformIdx=((draftState.freeformIdx||0)+1);draftState.text='';setDraftMode('freeform')">New brief →</button>
+      </div>
+    </div>`;
+
+  // Add spin keyframe
+  if(!document.getElementById('spin-style')){
+    const st=document.createElement('style');
+    st.id='spin-style';
+    st.textContent='@keyframes spin{to{transform:rotate(360deg)}}';
+    document.head.appendChild(st);
+  }
+
+  // Call AI
+  callAIReview(brief,draftState.text);
+}
+
+async function callAIReview(brief,draftText){
+  const el=document.getElementById('ai-review-area');
+  if(!el)return;
+  try{
+    const resp=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        system:`You are a senior English contract law barrister reviewing a trainee solicitor's draft contract clause(s). 
+Be constructive but exacting. Your review must:
+1. Open with a one-sentence overall verdict (e.g. "A competent first draft that misses one critical protection.")
+2. List what the trainee got RIGHT (with specific reference to their text, max 3 points)
+3. List what is MISSING or WEAK (with specific reference to their text, max 3 points)  
+4. Give ONE specific improvement the trainee should make right now
+5. Close with a "mark" from Pupil / Satisfactory / Good / Distinction
+
+Keep the tone like a chambers feedback note — direct, professional, no filler. Total length: 200-300 words.`,
+        messages:[{role:'user',content:`Brief given to trainee: ${brief.scenario}\n\nHints provided: ${brief.hint}\n\nTrainee's draft:\n${draftText}`}]
+      })
+    });
+    const data=await resp.json();
+    const text=data.content&&data.content[0]&&data.content[0].text?data.content[0].text:'Unable to retrieve feedback.';
+    el.innerHTML=`
+      <div style="width:100%;">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:1rem;">
+          <div style="width:8px;height:8px;border-radius:50%;background:var(--gold);"></div>
+          <p style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--ink3);">AI counsel's review</p>
+        </div>
+        <div style="font-family:'EB Garamond',serif;font-size:14px;color:var(--ink2);line-height:1.9;white-space:pre-wrap;">${text}</div>
+      </div>`;
+  }catch(err){
+    el.innerHTML=`<div style="color:var(--seal);font-size:13px;font-style:italic;">Could not connect to AI review service. Please check your connection and try again.</div>`;
+  }
+}
+
+// ── LIBRARY & BUILD ──────────────────────────────────────────────────────────
+function saveCase(){
+  const scenario=document.getElementById('b-scenario').value.trim();
+  const contract=document.getElementById('b-contract').value.trim();
+  const explanation=document.getElementById('b-explanation').value.trim();
+  const opts=[0,1,2,3].map(i=>document.getElementById('opt'+i).value.trim());
+  const answer=parseInt(document.querySelector('input[name=correct]:checked').value);
+  const difficulty=document.getElementById('b-difficulty').value;
+  if(!scenario||!explanation||opts.some(o=>!o)){alert('Please fill in all required fields.');return;}
+  CASES.push({scenario,contract,options:opts,answer,explanation,difficulty,topic:['Custom']});
+  document.getElementById('lib-count').textContent=`(${CASES.length})`;
+  ['b-scenario','b-contract','b-explanation'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
+  [0,1,2,3].forEach(i=>{const e=document.getElementById('opt'+i);if(e)e.value='';});
+  const r0=document.getElementById('r0');if(r0)r0.checked=true;
+  const msg=document.getElementById('save-msg');
+  msg.style.display='inline';setTimeout(()=>msg.style.display='none',2000);
+  renderLibrary();
+}
+
+function renderLibrary(){
+  const el=document.getElementById('library-area');
+  if(!el)return;
+  document.getElementById('lib-count').textContent=`(${CASES.length})`;
+  const persisted=loadPersisted();
+  const playedSet=new Set(persisted.played);
+  const byDiff={Easy:[],Medium:[],Hard:[],Expert:[]};
+  CASES.forEach((c,i)=>{(byDiff[c.difficulty]||[]).push({c,i});});
+  const bestBlock=Object.keys(persisted.bestScores||{}).length>0?`
+    <div class="contract-paper" style="margin-bottom:1.5rem;">
+      <div class="contract-header"><div class="contract-title">Personal bests</div></div>
+      <div class="stats-grid">
+        ${Object.entries(persisted.bestScores).map(([k,v])=>`<div class="stat-card"><div class="stat-val">${v}%</div><div class="stat-lbl">${k}</div></div>`).join('')}
+      </div>
+      <p style="font-size:12px;color:var(--ink3);text-align:center;margin-top:1rem;font-style:italic;">${playedSet.size} unique cases played · ${persisted.totalPlayed||0} sessions</p>
+      <div style="text-align:center;margin-top:1rem;"><button class="btn" onclick="if(confirm('Reset all progress?')){localStorage.removeItem('clg_v3');renderLibrary();}" style="font-size:12px;color:var(--seal);">Reset progress</button></div>
+    </div>`:'';
+  el.innerHTML=bestBlock+Object.entries(byDiff).map(([d,items])=>items.length===0?'':
+    `<div style="margin-bottom:1.5rem;">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">${diffBadge(d)}<span style="font-size:12px;color:var(--ink3);">${items.length} cases</span></div>
+      ${items.map(({c,i})=>`
+        <div class="lib-item">
+          <div class="lib-head">
+            <span style="font-family:'Playfair Display',serif;font-size:13px;font-weight:600;">Case ${i+1} ${playedSet.has(i)?'<span style="font-size:10px;color:var(--green);font-style:italic;">played</span>':''}</span>
+            <div style="display:flex;gap:6px;align-items:center;">
+              ${c.topic?c.topic.map(t=>`<span style="font-size:10px;color:var(--ink3);border:1px solid var(--border);border-radius:20px;padding:1px 7px;">${t}</span>`).join(''):''}
+              ${c.contract?`<span style="font-size:10px;color:var(--ink3);font-style:italic;">contract</span>`:''}
+              <button onclick="deleteCase(${i})" style="padding:3px 9px;font-size:11px;font-family:'EB Garamond',serif;cursor:pointer;border:1px solid var(--border);border-radius:4px;background:var(--paper2);color:var(--ink3);">Remove</button>
+            </div>
+          </div>
+          <p style="font-size:13px;color:var(--ink2);line-height:1.6;">${c.scenario.substring(0,180)}${c.scenario.length>180?'…':''}</p>
+          <p style="font-size:11px;color:var(--ink3);margin-top:6px;font-style:italic;">Answer: ${c.options[c.answer]}</p>
+        </div>`).join('')}
+    </div>`).join('');
+}
+
+function deleteCase(i){
+  CASES.splice(i,1);
+  renderLibrary();
+  stopTimer();
+  gameState={...gameState,current:0,score:0,results:[],answered:false,showContract:true,order:[],streak:0,maxStreak:0,wrongCases:[]};
+}
+
+// ── INIT ─────────────────────────────────────────────────────────────────────
+buildOptInputs();
+renderPlay();
+renderLibrary();
+document.getElementById('lib-count').textContent=`(${CASES.length})`;
+
+</script>
+</body>
+</html>
