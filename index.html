@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Pokemon Games</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{
+  background:#05050f;
+  color:#c8c8ff;
+  font-family:'Courier New',monospace;
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.hub{width:540px;padding:20px;}
+h1{
+  color:#ffcb05;
+  font-size:2rem;
+  letter-spacing:6px;
+  text-align:center;
+  text-shadow:0 0 20px #ffcb0566;
+  margin-bottom:6px;
+}
+.sub{text-align:center;color:#444466;font-size:0.75rem;letter-spacing:3px;margin-bottom:36px;}
+.card{
+  background:#0c0c1e;
+  border:1px solid #222244;
+  border-radius:12px;
+  padding:24px;
+  margin-bottom:16px;
+  display:flex;
+  align-items:center;
+  gap:20px;
+}
+.card .em{font-size:3rem;flex-shrink:0;}
+.card .info{flex:1;}
+.card .info h2{color:#e0e0ff;font-size:1.05rem;margin-bottom:4px;}
+.card .info p{color:#555577;font-size:0.75rem;line-height:1.6;}
+.card .info .tags{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;}
+.tag{font-size:0.62rem;padding:2px 8px;border-radius:10px;background:#1a1a33;color:#7070b0;}
+.btn-dl{
+  display:inline-block;
+  margin-top:12px;
+  padding:9px 20px;
+  background:transparent;
+  border:1px solid #00f0ff;
+  color:#00f0ff;
+  font-family:'Courier New',monospace;
+  font-size:0.8rem;
+  letter-spacing:1px;
+  text-decoration:none;
+  border-radius:6px;
+  transition:all 0.15s;
+  cursor:pointer;
+}
+.btn-dl:hover{background:#00f0ff22;box-shadow:0 0 10px #00f0ff44;}
+.btn-dl.y{border-color:#ffcb05;color:#ffcb05;}
+.btn-dl.y:hover{background:#ffcb0522;}
+.note{text-align:center;color:#333355;font-size:0.7rem;margin-top:24px;line-height:1.8;}
+</style>
+</head>
+<body>
+<div class="hub">
+  <h1>POKEMON GAMES</h1>
+  <p class="sub">click download · open in any browser · no install needed</p>
+
+  <div class="card">
+    <div class="em">🏆</div>
+    <div class="info">
+      <h2>Pokemon Roguelike</h2>
+      <p>Pick a Kanto starter and fight through 8 progressive trainer battles.
+         Lose a battle and you start over. Choose rewards between stages.</p>
+      <div class="tags">
+        <span class="tag">Roguelike</span>
+        <span class="tag">Kanto Starters</span>
+        <span class="tag">8 Stages</span>
+        <span class="tag">Boss Battles</span>
+      </div>
+      <a class="btn-dl y" href="pokemon_battle.html" download="pokemon_roguelike.html">⬇ Download</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="em">🌆</div>
+    <div class="info">
+      <h2>Neonveil — Fan Game</h2>
+      <p>Explore a cyberpunk region with new custom Pokemon. Move around the
+         overworld, catch wild Pokemon with Pokeballs, and defeat trainer Cipher.</p>
+      <div class="tags">
+        <span class="tag">Overworld</span>
+        <span class="tag">New Pokemon</span>
+        <span class="tag">Catching System</span>
+        <span class="tag">Cyberpunk</span>
+      </div>
+      <a class="btn-dl" href="neonveil.html" download="neonveil_fangame.html">⬇ Download</a>
+    </div>
+  </div>
+
+  <p class="note">
+    Files are self-contained HTML — no internet required after download.<br>
+    Open the downloaded file in Chrome, Firefox, or any modern browser.
+  </p>
+</div>
+</body>
+</html>
