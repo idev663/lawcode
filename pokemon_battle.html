@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Pokemon Battle</title>
+  <style>
+    body { font-family: monospace; background: #1a1a1a; color: #eee; max-width: 500px; margin: 40px auto; padding: 20px; }
+    h1 { text-align: center; color: #ffcb05; }
+    .pokemon { background: #2a2a2a; border-radius: 8px; padding: 16px; margin: 10px 0; }
+    .name { font-size: 1.2rem; font-weight: bold; }
+    .hp-bar { background: #444; border-radius: 4px; height: 12px; margin: 6px 0; }
+    .hp-fill { height: 100%; border-radius: 4px; background: #4caf50; transition: width 0.4s; }
+    .hp-text { font-size: 0.85rem; color: #aaa; }
+    .moves { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 16px 0; }
+    button { padding: 10px; background: #3a3a3a; color: #eee; border: 1px solid #555; border-radius: 6px; cursor: pointer; font-family: monospace; }
+    button:hover:not(:disabled) { background: #ffcb05; color: #000; }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+    #log { background: #111; border-radius: 6px; padding: 10px; height: 120px; overflow-y: auto; font-size: 0.85rem; line-height: 1.8; }
+    #result { text-align: center; font-size: 1.3rem; font-weight: bold; margin: 16px 0; color: #ffcb05; }
+    #restart { display: none; margin: 0 auto; padding: 10px 30px; background: #ffcb05; color: #000; border: none; border-radius: 20px; font-size: 1rem; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h1>Pokemon Battle</h1>
+
+  <div class="pokemon">
+    <div class="name" id="p-name"></div>
+    <div class="hp-bar"><div class="hp-fill" id="p-bar"></div></div>
+    <div class="hp-text" id="p-hp"></div>
+  </div>
+
+  <div class="pokemon">
+    <div class="name" id="e-name"></div>
+    <div class="hp-bar"><div class="hp-fill" id="e-bar"></div></div>
+    <div class="hp-text" id="e-hp"></div>
+  </div>
+
+  <div class="moves" id="moves"></div>
+  <div id="log"></div>
+  <div id="result"></div>
+  <button id="restart" onclick="location.reload()">Play Again</button>
+
+<script>
+const POKEMON = [
+  { name: 'Charizard 🔥', hp: 150, atk: 90, moves: ['Flamethrower', 'Dragon Claw', 'Fly', 'Scratch'] },
+  { name: 'Blastoise 💧', hp: 160, atk: 80, moves: ['Hydro Pump', 'Ice Beam', 'Tackle', 'Bite'] },
+  { name: 'Venusaur 🌿',  hp: 160, atk: 82, moves: ['Solar Beam', 'Razor Leaf', 'Vine Whip', 'Tackle'] },
+  { name: 'Pikachu ⚡',   hp: 120, atk: 95, moves: ['Thunderbolt', 'Quick Attack', 'Thunder', 'Tackle'] },
+  { name: 'Mewtwo 🔮',    hp: 170, atk: 110, moves: ['Psystrike', 'Shadow Ball', 'Ice Beam', 'Psychic'] },
+];
+
+// Pick player as first, enemy as random other
+const player = { ...POKEMON[0], curHp: POKEMON[0].hp };
+const enemies = POKEMON.slice(1);
+const base = enemies[Math.floor(Math.random() * enemies.length)];
+const enemy = { ...base, curHp: base.hp };
+
+let busy = false;
+
+function render() {
+  document.getElementById('p-name').textContent = player.name;
+  document.getElementById('e-name').textContent = enemy.name + ' (Enemy)';
+  updateHp('p', player);
+  updateHp('e', enemy);
+}
+
+function updateHp(side, p) {
+  const pct = Math.max(0, p.curHp / p.hp * 100);
+  const bar = document.getElementById(side + '-bar');
+  bar.style.width = pct + '%';
+  bar.style.background = pct > 50 ? '#4caf50' : pct > 25 ? '#ffc107' : '#f44336';
+  document.getElementById(side + '-hp').textContent = `HP: ${Math.max(0, p.curHp)} / ${p.hp}`;
+}
+
+function buildMoves() {
+  const grid = document.getElementById('moves');
+  player.moves.forEach(m => {
+    const btn = document.createElement('button');
+    btn.textContent = m;
+    btn.onclick = () => takeTurn(m);
+    grid.appendChild(btn);
+  });
+}
+
+function damage(atk) {
+  return Math.floor(atk * (0.8 + Math.random() * 0.4));
+}
+
+function log(msg) {
+  const el = document.getElementById('log');
+  el.innerHTML += `<div>${msg}</div>`;
+  el.scrollTop = el.scrollHeight;
+}
+
+async function takeTurn(move) {
+  if (busy) return;
+  busy = true;
+  setButtons(false);
+
+  // Player attacks
+  const pdmg = damage(player.atk);
+  enemy.curHp -= pdmg;
+  log(`${player.name} used ${move}! (-${pdmg} HP)`);
+  updateHp('e', enemy);
+  await wait(600);
+
+  if (enemy.curHp <= 0) { return end(true); }
+
+  // Enemy attacks
+  const emove = enemy.moves[Math.floor(Math.random() * enemy.moves.length)];
+  const edmg = damage(enemy.atk);
+  player.curHp -= edmg;
+  log(`${enemy.name} used ${emove}! (-${edmg} HP)`);
+  updateHp('p', player);
+  await wait(400);
+
+  if (player.curHp <= 0) { return end(false); }
+
+  busy = false;
+  setButtons(true);
+}
+
+function end(win) {
+  document.getElementById('result').textContent = win ? '🏆 You Win!' : '💀 You Lose!';
+  document.getElementById('restart').style.display = 'block';
+}
+
+function setButtons(on) {
+  document.querySelectorAll('#moves button').forEach(b => b.disabled = !on);
+}
+
+function wait(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+render();
+buildMoves();
+</script>
+</body>
+</html>
