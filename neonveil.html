@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Neonveil — Pokémon Fan Game</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{
+  background:#05050f;
+  color:#c8c8ff;
+  font-family:'Courier New',monospace;
+  display:flex;align-items:center;justify-content:center;
+  min-height:100vh;
+  user-select:none;
+}
+.screen{display:none;width:640px;}
+.screen.active{display:block;}
+
+/* ─── TITLE ─── */
+#s-title{text-align:center;padding:40px 0;}
+#s-title h1{
+  font-size:3.8rem;color:#00f0ff;
+  text-shadow:0 0 24px #00f0ff,0 0 50px #00f0ff60;
+  letter-spacing:10px;margin-bottom:6px;
+}
+#s-title .tagline{color:#5050a0;letter-spacing:4px;font-size:0.75rem;margin-bottom:40px;}
+#s-title .lore{
+  background:#0a0a1e;border:1px solid #00f0ff22;border-radius:10px;
+  padding:20px;margin:0 auto 36px;max-width:420px;
+  font-size:0.78rem;color:#7070a0;line-height:1.7;text-align:left;
+}
+#s-title .lore b{color:#00f0ff;}
+
+/* ─── STARTER ─── */
+#s-starter{padding:20px 0;}
+#s-starter h1{color:#00f0ff;text-align:center;letter-spacing:5px;font-size:1.5rem;margin-bottom:4px;}
+#s-starter .hint{text-align:center;color:#444466;font-size:0.75rem;letter-spacing:2px;margin-bottom:20px;}
+.starter-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px;}
+.sc{
+  background:#0d0d20;border:1px solid #222244;border-radius:10px;
+  padding:18px 10px;text-align:center;cursor:pointer;transition:all 0.15s;
+}
+.sc:hover,.sc.sel{border-color:#00f0ff;box-shadow:0 0 14px #00f0ff33;background:#0d0d2a;}
+.sc .em{font-size:2.8rem;margin-bottom:6px;}
+.sc .sn{font-weight:bold;color:#e0e0ff;font-size:0.95rem;}
+.sc .st{font-size:0.62rem;padding:2px 8px;border-radius:10px;display:inline-block;margin:4px 0;}
+.sc .ss{font-size:0.65rem;color:#555577;margin-top:6px;line-height:1.5;}
+.sc .sdesc{font-size:0.7rem;color:#6060a0;margin-top:6px;font-style:italic;}
+
+/* ─── GAME ─── */
+#s-game{position:relative;}
+canvas{display:block;border:1px solid #00f0ff33;box-shadow:0 0 30px #00f0ff18;}
+#hud{
+  display:flex;justify-content:space-between;align-items:center;
+  background:#080816;border:1px solid #00f0ff22;border-top:none;
+  padding:5px 14px;font-size:0.72rem;color:#505080;
+}
+.hv{color:#00f0ff;font-weight:bold;}
+.btn{
+  background:transparent;border:1px solid #00f0ff;color:#00f0ff;
+  font-family:'Courier New',monospace;font-size:0.8rem;
+  padding:4px 12px;cursor:pointer;letter-spacing:1px;transition:all 0.15s;
+}
+.btn:hover{background:#00f0ff22;}
+.btn.y{border-color:#ffcb05;color:#ffcb05;} .btn.y:hover{background:#ffcb0522;}
+.btn.r{border-color:#ff4455;color:#ff4455;} .btn.r:hover{background:#ff445522;}
+.btn.g{border-color:#44ff88;color:#44ff88;} .btn.g:hover{background:#44ff8822;}
+.btn:disabled{opacity:0.3;cursor:not-allowed;}
+
+/* ─── OVERLAYS ─── */
+.ov{
+  display:none;position:absolute;top:0;left:0;
+  width:640px;height:480px;
+}
+.ov.show{display:flex;flex-direction:column;}
+
+/* Dialogue */
+#dlg{
+  top:auto;bottom:0;height:auto;
+  background:#060614;border:1px solid #00f0ff44;border-bottom:none;
+  padding:14px 18px 12px;
+}
+#dlg .ds{color:#00f0ff;font-size:0.72rem;letter-spacing:3px;margin-bottom:6px;}
+#dlg .dt{color:#c0c0ff;font-size:0.88rem;line-height:1.65;min-height:36px;}
+#dlg .dp{text-align:right;color:#00f0ff44;font-size:0.72rem;margin-top:8px;animation:blink 1s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+
+/* Battle */
+#bov{
+  background:#04040e;padding:12px;gap:6px;
+}
+.fc{
+  background:#0c0c1e;border:1px solid #1e1e3a;border-radius:8px;padding:10px 14px;
+}
+.fc .fr{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;}
+.fc .fn{font-weight:bold;color:#e0e0ff;font-size:0.92rem;}
+.fc .fl{font-size:0.7rem;color:#444466;}
+.hbar{background:#111126;border-radius:3px;height:9px;margin:4px 0 2px;}
+.hfill{height:100%;border-radius:3px;transition:width 0.45s,background 0.45s;}
+.hnum{font-size:0.68rem;color:#444466;}
+.bsp{font-size:2.4rem;text-align:center;padding:6px 0;}
+.moves-g{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0;}
+.mb{
+  background:#0c0c1e;border:1px solid #1e1e3a;border-radius:6px;
+  color:#b0b0e0;font-family:'Courier New',monospace;font-size:0.8rem;
+  padding:9px 8px;cursor:pointer;text-align:left;transition:all 0.12s;
+}
+.mb:hover:not(:disabled){border-color:#00f0ff;background:#101028;}
+.mb:disabled{opacity:0.25;cursor:not-allowed;}
+.mb .mn{display:block;font-weight:bold;}
+.mb .mt{font-size:0.65rem;color:#333355;}
+.ba{display:flex;gap:6px;margin-top:4px;}
+.ba .btn{flex:1;font-size:0.75rem;padding:7px 6px;}
+#blog{
+  background:#060610;border:1px solid #111126;border-radius:5px;
+  padding:7px 10px;font-size:0.76rem;line-height:1.75;
+  height:88px;overflow-y:auto;flex-shrink:0;
+}
+#blog .ld{color:#ff6666;} #blog .lg{color:#66ffaa;} #blog .lc{color:#ffcb05;}
+#blog .ls{color:#5060a0;} #blog .lb{color:#ff88ff;font-weight:bold;}
+
+/* Party */
+#pov{
+  background:#04040e;padding:16px;
+}
+#pov h2{color:#00f0ff;letter-spacing:4px;font-size:1.05rem;margin-bottom:12px;}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+.pslot{
+  background:#0c0c1e;border:1px solid #1e1e3a;border-radius:8px;padding:12px;min-height:80px;
+}
+.pslot.full{border-color:#2a2a4a;}
+.pslot.empty{opacity:0.25;}
+.pslot .pe{font-size:1.6rem;float:right;}
+.pslot .pn{font-weight:bold;color:#c8c8ff;font-size:0.88rem;}
+.pslot .pt{font-size:0.62rem;margin:2px 0;}
+.pslot .ph{font-size:0.7rem;color:#444466;margin-top:6px;}
+
+/* type pills */
+.te{background:#806800;color:#ffe060;}
+.tp{background:#4a1860;color:#c080ff;}
+.ts{background:#304050;color:#90b0c0;}
+.tn{background:#303030;color:#b0b0b0;}
+.tb{background:#284020;color:#88c040;}
+.ty{background:#501030;color:#ff7090;}
+.tf{background:#6a1810;color:#ff8040;}
+.tw{background:#0e2850;color:#5090ff;}
+.tg{background:#1a4018;color:#50c050;}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ TITLE ═══════════════ -->
+<div id="s-title" class="screen active">
+  <h1>NEONVEIL</h1>
+  <p class="tagline">A POKÉMON FAN GAME</p>
+  <div class="lore">
+    Welcome to the <b>Neonveil Region</b> — a hyper-urbanized sprawl built on top of a long-forgotten city.
+    Deep below the neon-lit streets, ancient mega-servers hum in the dark. The Pokémon here have evolved
+    alongside technology: circuit patterns pulse through their fur, pixel-wings scatter light,
+    and glowing data flows through their veins.<br><br>
+    Your journey begins now.
+  </div>
+  <button class="btn" onclick="showScreen('s-starter')">▶ START GAME</button>
+</div>
+
+<!-- ═══════════════ STARTER ═══════════════ -->
+<div id="s-starter" class="screen">
+  <h1>CHOOSE YOUR PARTNER</h1>
+  <p class="hint">one partner. your journey begins here.</p>
+  <div class="starter-row" id="starter-row"></div>
+  <div style="text-align:center">
+    <button class="btn y" id="pick-btn" disabled onclick="beginGame()">CHOOSE ▶</button>
+  </div>
+</div>
+
+<!-- ═══════════════ GAME ═══════════════ -->
+<div id="s-game" class="screen">
+  <canvas id="cv" width="640" height="480"></canvas>
+  <div id="hud">
+    <span>🎒 Balls: <span class="hv" id="h-balls">5</span></span>
+    <span>💊 Potions: <span class="hv" id="h-pots">2</span></span>
+    <span>🏅 Badges: <span class="hv" id="h-badges">0</span></span>
+    <span>👥 Party: <span class="hv" id="h-party">1</span>/6</span>
+    <button class="btn" onclick="toggleParty()">[M] PARTY</button>
+  </div>
+
+  <!-- dialogue overlay -->
+  <div class="ov" id="dlg">
+    <div class="ds" id="dlg-spk"></div>
+    <div class="dt" id="dlg-txt"></div>
+    <div class="dp">▼ SPACE</div>
+  </div>
+
+  <!-- battle overlay -->
+  <div class="ov" id="bov">
+    <div class="fc" id="e-card">
+      <div class="fr">
+        <span class="fn" id="e-name"></span>
+        <span class="fl" id="e-lbl"></span>
+      </div>
+      <div class="hbar"><div class="hfill" id="e-bar"></div></div>
+      <div class="hnum" id="e-hp"></div>
+      <div class="bsp" id="e-sp"></div>
+    </div>
+    <div class="fc" id="p-card">
+      <div class="fr">
+        <span class="fn" id="p-name"></span>
+        <span class="fl" id="p-lbl"></span>
+      </div>
+      <div class="hbar"><div class="hfill" id="p-bar"></div></div>
+      <div class="hnum" id="p-hp"></div>
+      <div class="bsp" id="p-sp"></div>
+    </div>
+    <div class="moves-g" id="moves-g"></div>
+    <div class="ba" id="b-actions"></div>
+    <div id="blog"></div>
+  </div>
+
+  <!-- party overlay -->
+  <div class="ov" id="pov">
+    <h2>YOUR PARTY</h2>
+    <div class="pgrid" id="p-grid"></div>
+    <button class="btn" onclick="toggleParty()">[M] CLOSE</button>
+  </div>
+</div>
+
+<script>
+'use strict';
+// ════════════════════════════════════════════
+//  DATA — SPECIES
+// ════════════════════════════════════════════
+const SPECIES = {
+  nullix:  { name:'Nullix',   em:'🦊', t1:'electric', t2:null,
+             hp:120,atk:85,def:70,spd:90, cr:45,
+             moves:['spark','tackle','quick-attack','thunder-wave'],
+             desc:'Circuit patterns pulse across its fox-like fur.' },
+  smogkit: { name:'Smogkit',  em:'🌫️', t1:'poison',   t2:null,
+             hp:115,atk:75,def:80,spd:70, cr:45,
+             moves:['smog','tackle','acid','harden'],
+             desc:'A sentient smog born around discarded server parts.' },
+  chromab: { name:'Chromab',  em:'🔩', t1:'steel',    t2:null,
+             hp:130,atk:90,def:100,spd:55,cr:45,
+             moves:['metal-claw','tackle','harden','iron-defense'],
+             desc:'A chrome mantis whose wings shimmer with data.' },
+  pixlrat: { name:'Pixlrat',  em:'🐀', t1:'electric', t2:null,
+             hp:85, atk:55,def:45,spd:80, cr:150,
+             moves:['spark','tackle','quick-attack'],
+             desc:'Glows neon blue in the dark subway tunnels.' },
+  glitchfly:{ name:'Glitchfly',em:'🦋',t1:'bug',     t2:'electric',
+             hp:75, atk:60,def:40,spd:85, cr:140,
+             moves:['gust','spark','tackle'],
+             desc:'Pixel-pattern wings scatter corrupted light.' },
+  rustvern:{ name:'Rustvern', em:'🐍', t1:'poison',  t2:'steel',
+             hp:100,atk:65,def:60,spd:50, cr:130,
+             moves:['acid','iron-tail','tackle'],
+             desc:'A corroded serpent living in old cable tunnels.' },
+  holokit: { name:'Holokit',  em:'😸', t1:'psychic', t2:null,
+             hp:80, atk:50,def:45,spd:90, cr:120,
+             moves:['confusion','tackle','quick-attack'],
+             desc:'A holographic cat. Partially transparent.' },
+  // Cipher's team
+  voltpup: { name:'Voltpup',  em:'⚡', t1:'electric', t2:null,
+             hp:95, atk:70,def:55,spd:85, cr:60,
+             moves:['spark','tackle','quick-attack'],
+             desc:"Cipher's Pokémon." },
+  steelmite:{ name:'Steelmite',em:'⚙️',t1:'steel',   t2:null,
+             hp:105,atk:75,def:80,spd:50, cr:60,
+             moves:['metal-claw','tackle','harden'],
+             desc:"Cipher's Pokémon." },
+};
+
+// ════════════════════════════════════════════
+//  DATA — MOVES
+// ════════════════════════════════════════════
+const MOVES = {
+  'spark':        { name:'Spark',        type:'electric', power:65, acc:100, pp:20 },
+  'tackle':       { name:'Tackle',       type:'normal',   power:40, acc:100, pp:35 },
+  'quick-attack': { name:'Quick Attack', type:'normal',   power:40, acc:100, pp:30, priority:1 },
+  'thunder-wave': { name:'Thunder Wave', type:'electric', power:0,  acc:90,  pp:20, eff:'paralyze' },
+  'smog':         { name:'Smog',         type:'poison',   power:35, acc:70,  pp:20, eff:'poison' },
+  'acid':         { name:'Acid',         type:'poison',   power:50, acc:100, pp:30 },
+  'harden':       { name:'Harden',       type:'normal',   power:0,  acc:100, pp:30, eff:'def+1' },
+  'metal-claw':   { name:'Metal Claw',   type:'steel',    power:55, acc:95,  pp:35 },
+  'iron-defense': { name:'Iron Defense', type:'steel',    power:0,  acc:100, pp:15, eff:'def+2' },
+  'iron-tail':    { name:'Iron Tail',    type:'steel',    power:75, acc:75,  pp:15 },
+  'gust':         { name:'Gust',         type:'normal',   power:40, acc:100, pp:35 },
+  'confusion':    { name:'Confusion',    type:'psychic',  power:50, acc:100, pp:25 },
+};
+
+// TYPE chart: atkType → { defType: multiplier }
+const EFF = {
+  electric:{ water:2, grass:0.5, electric:0.5, steel:0.5 },
+  poison:  { grass:2, poison:0.5, steel:0, bug:1, psychic:0.5 },
+  steel:   { ice:2, rock:2, fairy:2, water:0.5, electric:0.5, steel:0.5, fire:0.5 },
+  normal:  { ghost:0, rock:0.5, steel:0.5 },
+  bug:     { grass:2, psychic:2, dark:2, fire:0.5, fighting:0.5, flying:0.5 },
+  psychic: { fighting:2, poison:2, psychic:0.5, steel:0.5, dark:0 },
+  fire:    { grass:2, ice:2, bug:2, steel:2, water:0.5, rock:0.5, fire:0.5 },
+  water:   { fire:2, rock:2, ground:2, grass:0.5, water:0.5 },
+};
+
+// ════════════════════════════════════════════
+//  DATA — MAP  (0=wall, 1=path, 2=grass, 3=tree, 4=building, 6=lab, 7=center)
+// ════════════════════════════════════════════
+const TSIZE = 32;
+const MAP_W = 20, MAP_H = 15;
+const MAP = [
+//0  1  2  3  4  5  6  7  8  9  10 11 12 13 14 15 16 17 18 19
+ [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], //0
+ [0, 4, 4, 4, 1, 1, 1, 1, 1, 1, 4, 4, 4, 1, 1, 4, 4, 4, 4, 0], //1
+ [0, 4, 4, 4, 1, 1, 1, 1, 1, 1, 4, 4, 4, 1, 1, 4, 4, 4, 4, 0], //2
+ [0, 4, 6, 4, 1, 1, 1, 1, 1, 1, 4, 7, 4, 1, 1, 4, 4, 4, 4, 0], //3  ← lab=6, center=7
+ [0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0], //4  road
+ [0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0], //5  road (player starts)
+ [0, 3, 3, 3, 1, 1, 1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0], //6  trees
+ [0, 3, 3, 3, 1, 1, 1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0], //7  trees
+ [0, 2, 2, 2, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0], //8  grass
+ [0, 2, 2, 2, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0], //9
+ [0, 2, 2, 2, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0], //10  trainer here
+ [0, 2, 2, 2, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0], //11
+ [0, 2, 2, 2, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0], //12
+ [0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0], //13  exit path
+ [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], //14
+];
+
+// Labels drawn on top of building tiles
+const BLDG_LABELS = [
+  { x:2, y:1, w:2, h:3, label:"PROF.\nBYTE'S LAB",  color:'#00f0ff' },
+  { x:11,y:1, w:2, h:3, label:'NEON\nCENTER',        color:'#ff44aa' },
+  { x:16,y:1, w:2, h:3, label:"GENE'S\nSHOP",        color:'#ffcb05' },
+];
+
+// ════════════════════════════════════════════
+//  DATA — NPCS
+// ════════════════════════════════════════════
+const NPCS = [
+  {
+    id:'prof', x:2, y:4, em:'🧑‍🔬', name:'Prof. Byte', trainer:false,
+    lines:[
+      'Welcome to Neonveil! The Pokémon here are unlike any you've seen.',
+      'Press Arrow Keys to move. Press SPACE to interact. [M] opens your party.',
+      'Tall grass hides wild encounters — throw a Poké Ball to catch them!',
+    ],
+  },
+  {
+    id:'shopkeep', x:16, y:4, em:'🧑‍💼', name:"Gene", trainer:false,
+    lines:[
+      '(The shop is closed for maintenance... something glitched.)',
+    ],
+  },
+  {
+    id:'cipher', x:13, y:10, em:'🕶️', name:'Cipher', trainer:true, beaten:false,
+    preBattle:'I won't let you reach Route 2! Battle me!',
+    postBattle:'...System failure. Fine. Pass.',
+    party:null, // filled on init
+  },
+];
+
+// ════════════════════════════════════════════
+//  STATE
+// ════════════════════════════════════════════
+const G = {
+  party:     [],
+  balls:     5,
+  potions:   2,
+  badges:    0,
+  player:    { x:5, y:5, dir:'down', stepsSinceEnc:0 },
+  dlgQueue:  [],
+  dlgSpeaker:'',
+  dlgCb:     null,
+  battle:    null,
+  mode:      'walk',   // 'walk'|'dlg'|'battle'|'party'
+  keys:      {},
+  lastStep:  0,
+};
+
+let pickedStarter = null;
+const canvas = document.getElementById('cv');
+const ctx    = canvas.getContext('2d');
+
+// ════════════════════════════════════════════
+//  HELPERS
+// ════════════════════════════════════════════
+function rand(a,b){ return a + Math.floor(Math.random()*(b-a+1)); }
+function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+function wait(ms){ return new Promise(r=>setTimeout(r,ms)); }
+
+function typeClass(t){
+  return {electric:'te',poison:'tp',steel:'ts',normal:'tn',
+          bug:'tb',psychic:'ty',fire:'tf',water:'tw',grass:'tg'}[t]||'tn';
+}
+function typeName(t){ return (t||'').toUpperCase(); }
+function hpColor(pct){ return pct>0.5?'#00dd66':pct>0.25?'#ffcb05':'#ff3344'; }
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+function showOv(id){
+  document.querySelectorAll('.ov').forEach(o=>o.classList.remove('show'));
+  if(id) document.getElementById(id).classList.add('show');
+}
+
+// ════════════════════════════════════════════
+//  CREATE MONSTER INSTANCE
+// ════════════════════════════════════════════
+function makeMon(speciesId, level){
+  const s = SPECIES[speciesId];
+  const lf = 1 + (level-1)*0.07;
+  const mon = {
+    species: speciesId,
+    name:    s.name,
+    em:      s.em,
+    t1:      s.t1,
+    t2:      s.t2,
+    level,
+    maxHp:   Math.round(s.hp  * lf),
+    curHp:   Math.round(s.hp  * lf),
+    atk:     Math.round(s.atk * lf),
+    def:     Math.round(s.def * lf),
+    spd:     Math.round(s.spd * lf),
+    defStage: 0,
+    status:  null,  // null|'poisoned'|'paralyzed'
+    moves:   [...s.moves],
+    catchRate: s.cr,
+  };
+  return mon;
+}
+
+// ════════════════════════════════════════════
+//  STARTER SCREEN
+// ════════════════════════════════════════════
+(function buildStarters(){
+  const starters = ['nullix','smogkit','chromab'];
+  const row = document.getElementById('starter-row');
+  starters.forEach(sid=>{
+    const s = SPECIES[sid];
+    const card = document.createElement('div');
+    card.className = 'sc';
+    card.innerHTML = `
+      <div class="em">${s.em}</div>
+      <div class="sn">${s.name}</div>
+      <span class="st ${typeClass(s.t1)}">${typeName(s.t1)}</span>
+      ${s.t2?`<span class="st ${typeClass(s.t2)}">${typeName(s.t2)}</span>`:''}
+      <div class="ss">HP ${s.hp} · ATK ${s.atk} · DEF ${s.def} · SPD ${s.spd}</div>
+      <div class="sdesc">${s.desc}</div>`;
+    card.onclick=()=>{
+      document.querySelectorAll('.sc').forEach(c=>c.classList.remove('sel'));
+      card.classList.add('sel');
+      pickedStarter = sid;
+      document.getElementById('pick-btn').disabled = false;
+    };
+    row.appendChild(card);
+  });
+})();
+
+function beginGame(){
+  if(!pickedStarter) return;
+  const starter = makeMon(pickedStarter, 5);
+  G.party = [starter];
+
+  // init Cipher's party
+  const cipher = NPCS.find(n=>n.id==='cipher');
+  cipher.party = [makeMon('voltpup',10), makeMon('steelmite',10)];
+  cipher.beaten = false;
+
+  updateHUD();
+  showScreen('s-game');
+  requestAnimationFrame(gameLoop);
+}
+
+// ════════════════════════════════════════════
+//  HUD
+// ════════════════════════════════════════════
+function updateHUD(){
+  document.getElementById('h-balls').textContent  = G.balls;
+  document.getElementById('h-pots').textContent   = G.potions;
+  document.getElementById('h-badges').textContent = G.badges;
+  document.getElementById('h-party').textContent  = G.party.length;
+}
+
+// ════════════════════════════════════════════
+//  CANVAS RENDERING
+// ════════════════════════════════════════════
+const TILE_COLORS = {
+  0: '#0a0a18',  // wall
+  1: '#18182e',  // path
+  2: '#0c1e0c',  // grass
+  3: '#0a160a',  // tree
+  4: '#0c0c28',  // building
+  6: '#0c0c28',  // lab
+  7: '#0c0c28',  // center
+};
+const TILE_BORDER = {
+  0: '#12122a', 1: '#20203c', 2: '#14281a',
+  3: '#12201a', 4: '#1a1a3e', 6: '#1a3a4a', 7: '#3a1a3a',
+};
+
+function renderMap(){
+  for(let y=0;y<MAP_H;y++){
+    for(let x=0;x<MAP_W;x++){
+      const t = MAP[y][x];
+      ctx.fillStyle = TILE_COLORS[t]||'#0a0a18';
+      ctx.fillRect(x*TSIZE, y*TSIZE, TSIZE, TSIZE);
+      ctx.strokeStyle = TILE_BORDER[t]||'#111';
+      ctx.lineWidth = 0.5;
+      ctx.strokeRect(x*TSIZE+0.5, y*TSIZE+0.5, TSIZE-1, TSIZE-1);
+      // grass tuft dots
+      if(t===2){
+        ctx.fillStyle='#1a401a';
+        ctx.fillRect(x*TSIZE+6,  y*TSIZE+20, 2, 6);
+        ctx.fillRect(x*TSIZE+14, y*TSIZE+18, 2, 8);
+        ctx.fillRect(x*TSIZE+22, y*TSIZE+20, 2, 6);
+      }
+      // tree top
+      if(t===3){
+        ctx.fillStyle='#1a3a1a';
+        ctx.beginPath();
+        ctx.arc(x*TSIZE+TSIZE/2, y*TSIZE+12, 11, 0, Math.PI*2);
+        ctx.fill();
+        ctx.fillStyle='#142814';
+        ctx.fillRect(x*TSIZE+12, y*TSIZE+20, 8, 10);
+      }
+    }
+  }
+  // building labels
+  BLDG_LABELS.forEach(b=>{
+    const px = b.x*TSIZE, py = b.y*TSIZE;
+    const pw = b.w*TSIZE, ph = b.h*TSIZE;
+    // glowing facade
+    ctx.fillStyle = '#0e0e26';
+    ctx.fillRect(px,py,pw,ph);
+    ctx.strokeStyle = b.color+'55';
+    ctx.lineWidth=1;
+    ctx.strokeRect(px+1,py+1,pw-2,ph-2);
+    // neon sign strip
+    ctx.fillStyle = b.color+'22';
+    ctx.fillRect(px+2, py+2, pw-4, 8);
+    ctx.fillStyle = b.color;
+    ctx.font = 'bold 7px Courier New';
+    ctx.textAlign='center';
+    const lines = b.label.split('\n');
+    lines.forEach((l,i)=> ctx.fillText(l, px+pw/2, py+14+i*9));
+    // door indicator (bottom of building)
+    ctx.fillStyle = b.color+'44';
+    ctx.fillRect(px+pw/2-5, py+ph-6, 10, 6);
+  });
+  // neon road markings
+  ctx.strokeStyle='#00f0ff15';
+  ctx.lineWidth=1;
+  ctx.setLineDash([4,8]);
+  ctx.beginPath();
+  ctx.moveTo(5*TSIZE, 4*TSIZE);
+  ctx.lineTo(5*TSIZE, 6*TSIZE);
+  ctx.stroke();
+  ctx.setLineDash([]);
+}
+
+function renderNPCs(){
+  NPCS.forEach(npc=>{
+    if(npc.trainer && npc.beaten) return;
+    ctx.font = `${TSIZE-4}px serif`;
+    ctx.textAlign='center';
+    ctx.textBaseline='middle';
+    ctx.fillText(npc.em, npc.x*TSIZE+TSIZE/2, npc.y*TSIZE+TSIZE/2);
+    // trainer exclamation
+    if(npc.trainer && !npc.beaten){
+      ctx.fillStyle='#ff4444';
+      ctx.font='bold 11px Courier New';
+      ctx.fillText('!', npc.x*TSIZE+TSIZE/2, npc.y*TSIZE-4);
+    }
+  });
+}
+
+function renderPlayer(){
+  const p = G.player;
+  const px = p.x*TSIZE, py = p.y*TSIZE;
+  // shadow
+  ctx.fillStyle='#00000060';
+  ctx.beginPath();
+  ctx.ellipse(px+TSIZE/2, py+TSIZE-4, 10, 4, 0, 0, Math.PI*2);
+  ctx.fill();
+  // body
+  ctx.fillStyle='#2060c0';
+  ctx.fillRect(px+9, py+14, 14, 14);
+  // head
+  ctx.fillStyle='#f0c080';
+  ctx.fillRect(px+10, py+5, 12, 12);
+  // cap
+  ctx.fillStyle='#c04020';
+  ctx.fillRect(px+9, py+4, 14, 5);
+  ctx.fillRect(px+7, py+7, 4, 3);
+  // direction dot
+  ctx.fillStyle='#00f0ff';
+  const dd = {up:[TSIZE/2-1,10],down:[TSIZE/2-1,26],left:[8,TSIZE/2],right:[TSIZE-10,TSIZE/2]};
+  const [dx,dy] = dd[p.dir]||dd.down;
+  ctx.fillRect(px+dx, py+dy, 3, 3);
+}
+
+function render(){
+  ctx.clearRect(0,0,640,480);
+  renderMap();
+  renderNPCs();
+  renderPlayer();
+}
+
+// ════════════════════════════════════════════
+//  GAME LOOP & INPUT
+// ════════════════════════════════════════════
+document.addEventListener('keydown', e=>{
+  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' ','m','M'].includes(e.key)) e.preventDefault();
+  if(G.keys[e.key]) return;
+  G.keys[e.key]=true;
+
+  if(G.mode==='dlg'){
+    if(e.key===' '||e.key==='Enter') advanceDlg();
+    return;
+  }
+  if(G.mode==='party'){
+    if(e.key==='m'||e.key==='M'||e.key==='Escape') toggleParty();
+    return;
+  }
+  if(G.mode==='battle') return;
+
+  if(e.key==='m'||e.key==='M') toggleParty();
+  if(e.key===' '||e.key==='Enter') interact();
+});
+document.addEventListener('keyup', e=>{ delete G.keys[e.key]; });
+
+function gameLoop(ts){
+  requestAnimationFrame(gameLoop);
+  if(G.mode==='battle'||G.mode==='party') return;
+  if(G.mode==='dlg'){ render(); return; }
+
+  const STEP_DELAY = 160;
+  if(ts - G.lastStep > STEP_DELAY){
+    const moved = tryMove();
+    if(moved){ G.lastStep=ts; handleTile(); }
+  }
+  render();
+}
+
+function tryMove(){
+  const p = G.player;
+  let dx=0, dy=0;
+  if(G.keys['ArrowUp']    ||G.keys['w']){ dy=-1; p.dir='up'; }
+  else if(G.keys['ArrowDown'] ||G.keys['s']){ dy=1;  p.dir='down'; }
+  else if(G.keys['ArrowLeft'] ||G.keys['a']){ dx=-1; p.dir='left'; }
+  else if(G.keys['ArrowRight']||G.keys['d']){ dx=1;  p.dir='right'; }
+  if(!dx&&!dy) return false;
+  const nx=p.x+dx, ny=p.y+dy;
+  if(nx<0||nx>=MAP_W||ny<0||ny>=MAP_H) return false;
+  const t = MAP[ny][nx];
+  if(t===0||t===3||t===4||t===6||t===7) return false;
+  // NPC collision
+  if(NPCS.some(n=>n.x===nx&&n.y===ny&&!(n.trainer&&n.beaten))) return false;
+  p.x=nx; p.y=ny;
+  return true;
+}
+
+function handleTile(){
+  const p = G.player;
+  const t = MAP[p.y][p.x];
+  // bottom edge → win message
+  if(p.y===13){
+    const cipher = NPCS.find(n=>n.id==='cipher');
+    if(!cipher.beaten){
+      startDlg('SYSTEM','The path is blocked. Defeat the trainer in the grass first!', null);
+      p.y=12;
+    } else {
+      startDlg('NEONVEIL','You step onto Route 2... The neon city fades behind you. (More regions coming soon!)', null);
+    }
+    return;
+  }
+  // grass encounter
+  if(t===2){
+    p.stepsSinceEnc++;
+    if(p.stepsSinceEnc >= rand(3,6)){
+      p.stepsSinceEnc=0;
+      const pool = ['pixlrat','glitchfly','rustvern','holokit'];
+      const sid = pick(pool);
+      const lv  = rand(4,8);
+      triggerWildBattle(makeMon(sid,lv));
+    }
+  } else {
+    p.stepsSinceEnc=0;
+  }
+}
+
+// ════════════════════════════════════════════
+//  INTERACT
+// ════════════════════════════════════════════
+function interact(){
+  const p = G.player;
+  const dx = p.dir==='left'?-1:p.dir==='right'?1:0;
+  const dy = p.dir==='up'?-1:p.dir==='down'?1:0;
+  const tx=p.x+dx, ty=p.y+dy;
+
+  // NPC?
+  const npc = NPCS.find(n=>n.x===tx&&n.y===ty);
+  if(npc){
+    if(npc.trainer && !npc.beaten){
+      startDlg(npc.name, npc.preBattle, ()=>triggerTrainerBattle(npc));
+    } else if(npc.trainer && npc.beaten){
+      startDlg(npc.name, npc.postBattle, null);
+    } else {
+      startDlgLines(npc.name, npc.lines, null);
+    }
+    return;
+  }
+  // Building door?
+  const bt = MAP[ty]?.[tx];
+  if(bt===6){ startDlg('PROF. BYTE','Come in! My research is on Neonveil Pokémon evolution via tech exposure.', null); return; }
+  if(bt===7){ startDlg('NEON CENTER','Your Pokémon have been healed to full health!', ()=>healParty()); return; }
+}
+
+function healParty(){
+  G.party.forEach(m=>{ m.curHp=m.maxHp; m.status=null; m.defStage=0; });
+  updateHUD();
+}
+
+// ════════════════════════════════════════════
+//  DIALOGUE
+// ════════════════════════════════════════════
+function startDlg(speaker, text, cb){
+  G.mode='dlg';
+  G.dlgSpeaker=speaker;
+  G.dlgQueue=[text];
+  G.dlgCb=cb;
+  document.getElementById('dlg-spk').textContent = speaker;
+  document.getElementById('dlg-txt').textContent = text;
+  showOv('dlg');
+}
+
+function startDlgLines(speaker, lines, cb){
+  G.mode='dlg';
+  G.dlgSpeaker=speaker;
+  G.dlgQueue=[...lines];
+  G.dlgCb=cb;
+  document.getElementById('dlg-spk').textContent = speaker;
+  document.getElementById('dlg-txt').textContent = G.dlgQueue.shift();
+  showOv('dlg');
+}
+
+function advanceDlg(){
+  if(G.dlgQueue.length>0){
+    document.getElementById('dlg-txt').textContent = G.dlgQueue.shift();
+    return;
+  }
+  showOv(null);
+  const cb = G.dlgCb;
+  G.dlgCb=null;
+  G.mode='walk';
+  if(cb) cb();
+}
+
+// ════════════════════════════════════════════
+//  PARTY MENU
+// ════════════════════════════════════════════
+function toggleParty(){
+  if(G.mode==='battle') return;
+  if(G.mode==='party'){
+    G.mode='walk';
+    showOv(null);
+    return;
+  }
+  G.mode='party';
+  renderParty();
+  showOv('pov');
+}
+
+function renderParty(){
+  const grid = document.getElementById('p-grid');
+  grid.innerHTML='';
+  for(let i=0;i<6;i++){
+    const slot = document.createElement('div');
+    if(i<G.party.length){
+      const m=G.party[i];
+      const pct=m.curHp/m.maxHp;
+      slot.className='pslot full';
+      slot.innerHTML=`
+        <div class="pe">${m.em}</div>
+        <div class="pn">${m.name} <small style="color:#444466">Lv${m.level}</small></div>
+        <span class="pt ${typeClass(m.t1)}">${typeName(m.t1)}</span>
+        ${m.t2?`<span class="pt ${typeClass(m.t2)}">${typeName(m.t2)}</span>`:''}
+        <div style="background:#111126;border-radius:3px;height:7px;margin:6px 0 2px">
+          <div style="width:${pct*100}%;height:100%;border-radius:3px;background:${hpColor(pct)}"></div>
+        </div>
+        <div class="ph">HP ${Math.max(0,m.curHp)} / ${m.maxHp}${m.status?` · <span style="color:#ff8866">${m.status}</span>`:''}</div>`;
+    } else {
+      slot.className='pslot empty';
+      slot.textContent='— EMPTY —';
+    }
+    grid.appendChild(slot);
+  }
+}
+
+// ════════════════════════════════════════════
+//  BATTLE — SETUP
+// ════════════════════════════════════════════
+function triggerWildBattle(enemy){
+  G.mode='battle';
+  G.battle={
+    isWild:true, enemy, trainerNpc:null, trainerMonIdx:0,
+    pIdx:0, busy:false, phase:'move',
+  };
+  initBattleUI();
+}
+
+function triggerTrainerBattle(npc){
+  // reset trainer party HP for battle
+  npc.party.forEach(m=>{m.curHp=m.maxHp;m.status=null;m.defStage=0;});
+  G.mode='battle';
+  G.battle={
+    isWild:false, enemy:npc.party[0], trainerNpc:npc, trainerMonIdx:0,
+    pIdx:0, busy:false, phase:'move',
+  };
+  initBattleUI();
+}
+
+function initBattleUI(){
+  const bt = G.battle;
+  clearBlog();
+  if(bt.isWild) blog(`A wild ${bt.enemy.name} appeared!`,'ls');
+  else blog(`${bt.trainerNpc.name} sent out ${bt.enemy.name}!`,'ls');
+  refreshBattleCards();
+  buildMoveButtons();
+  buildBattleActions();
+  showOv('bov');
+}
+
+// ════════════════════════════════════════════
+//  BATTLE — UI HELPERS
+// ════════════════════════════════════════════
+function blog(msg,cls=''){
+  const el=document.getElementById('blog');
+  const d=document.createElement('div');
+  if(cls)d.className=cls;
+  d.textContent=msg;
+  el.appendChild(d);
+  el.scrollTop=el.scrollHeight;
+}
+function clearBlog(){ document.getElementById('blog').innerHTML=''; }
+
+function refreshBattleCards(){
+  const bt=G.battle;
+  const pm=G.party[bt.pIdx];
+  const em=bt.enemy;
+  // enemy
+  setCard('e', em, `Wild Lv${em.level}`);
+  // player
+  setCard('p', pm, `Lv${pm.level}`);
+}
+
+function setCard(side, mon, lbl){
+  document.getElementById(`${side}-name`).textContent = mon.name;
+  document.getElementById(`${side}-lbl`).textContent  = lbl;
+  document.getElementById(`${side}-sp`).textContent   = mon.em;
+  const pct = Math.max(0,mon.curHp)/mon.maxHp;
+  const bar = document.getElementById(`${side}-bar`);
+  bar.style.width   = (pct*100)+'%';
+  bar.style.background = hpColor(pct);
+  document.getElementById(`${side}-hp`).textContent =
+    `HP ${Math.max(0,mon.curHp)} / ${mon.maxHp}${mon.status?' · '+mon.status:''}`;
+}
+
+function buildMoveButtons(){
+  const pm = G.party[G.battle.pIdx];
+  const g  = document.getElementById('moves-g');
+  g.innerHTML='';
+  pm.moves.forEach((mid,i)=>{
+    const mv=MOVES[mid];
+    const btn=document.createElement('button');
+    btn.className='mb';
+    btn.innerHTML=`<span class="mn">${mv.name}</span><span class="mt">${mv.type.toUpperCase()} · PWR ${mv.power||'—'}</span>`;
+    btn.onclick=()=>playerMove(i);
+    g.appendChild(btn);
+  });
+}
+
+function buildBattleActions(){
+  const bt=G.battle;
+  const el=document.getElementById('b-actions');
+  el.innerHTML='';
+  if(bt.isWild){
+    const bBtn=document.createElement('button');
+    bBtn.className='btn y';bBtn.textContent=`⚾ THROW BALL (${G.balls})`;
+    bBtn.id='throw-btn';
+    bBtn.onclick=()=>throwBall();
+    el.appendChild(bBtn);
+  }
+  if(G.potions>0){
+    const pBtn=document.createElement('button');
+    pBtn.className='btn g';pBtn.textContent=`💊 POTION (${G.potions})`;
+    pBtn.id='pot-btn';
+    pBtn.onclick=()=>usePotion();
+    el.appendChild(pBtn);
+  }
+  const rBtn=document.createElement('button');
+  rBtn.className='btn r';rBtn.textContent='🏃 RUN';
+  rBtn.onclick=()=>tryRun();
+  el.appendChild(rBtn);
+}
+
+function setBattleBusy(busy){
+  G.battle.busy=busy;
+  document.querySelectorAll('.mb, #throw-btn, #pot-btn').forEach(b=>b.disabled=busy);
+}
+
+// ════════════════════════════════════════════
+//  BATTLE — COMBAT
+// ════════════════════════════════════════════
+function typeEff(atkType, defT1, defT2){
+  const m1 = (EFF[atkType]||{})[defT1] ?? 1;
+  const m2 = defT2 ? ((EFF[atkType]||{})[defT2] ?? 1) : 1;
+  return m1*m2;
+}
+
+function calcDmg(attacker, move, defender){
+  if(!move.power) return 0;
+  const eff = typeEff(move.type, defender.t1, defender.t2);
+  if(eff===0) return null; // immune
+  const defMul = Math.pow(1.5, defender.defStage||0);
+  const base = Math.round(((2*50/5+2)*move.power*(attacker.atk/(defender.def*defMul)))/50+2);
+  const crit  = Math.random()<0.1 ? 1.5 : 1;
+  const rng   = 0.85+Math.random()*0.15;
+  return { dmg: Math.round(base*eff*crit*rng), crit:crit>1, eff };
+}
+
+async function doAttack(attacker, move, defender, aSide, dSide){
+  blog(`${attacker.name} used ${move.name}!`);
+  await wait(300);
+
+  if(move.power===0){
+    applyEffect(move, attacker, defender);
+    return;
+  }
+  if(Math.random()*100 > move.acc){
+    blog(`${attacker.name}'s attack missed!`,'ls');
+    return;
+  }
+  const r = calcDmg(attacker, move, defender);
+  if(r===null){ blog("It had no effect...",'ls'); return; }
+  const {dmg,crit,eff}=r;
+  if(eff>=2) blog("It's super effective!",'lb');
+  if(eff<1&&eff>0) blog("It's not very effective...",'ls');
+  if(crit) blog("A critical hit!",'lb');
+  defender.curHp = Math.max(0, defender.curHp-dmg);
+  blog(`${defender.name} took ${dmg} damage!`,'ld');
+  setCard(dSide, defender, document.getElementById(`${dSide}-lbl`).textContent);
+}
+
+function applyEffect(move, attacker, defender){
+  switch(move.eff){
+    case 'paralyze':
+      if(!defender.status){
+        defender.status='paralyzed';
+        blog(`${defender.name} is paralyzed!`,'ls');
+        setCard('e', defender, document.getElementById('e-lbl').textContent);
+      } break;
+    case 'poison':
+      if(!defender.status){
+        defender.status='poisoned';
+        blog(`${defender.name} was poisoned!`,'ls');
+      } break;
+    case 'def+1':
+      attacker.defStage=(attacker.defStage||0)+1;
+      blog(`${attacker.name}'s defense rose!`,'lg'); break;
+    case 'def+2':
+      attacker.defStage=(attacker.defStage||0)+2;
+      blog(`${attacker.name}'s defense sharply rose!`,'lb'); break;
+  }
+}
+
+function applyPoison(mon, side){
+  if(mon.status==='poisoned'){
+    const dmg=Math.max(1,Math.round(mon.maxHp/8));
+    mon.curHp=Math.max(0,mon.curHp-dmg);
+    blog(`${mon.name} is hurt by poison! (${dmg})`,'ld');
+    setCard(side,mon,document.getElementById(`${side}-lbl`).textContent);
+  }
+  if(mon.status==='paralyzed' && Math.random()<0.25){
+    blog(`${mon.name} is paralyzed and can't move!`,'ls');
+    return true; // skip turn
+  }
+  return false;
+}
+
+async function playerMove(idx){
+  const bt=G.battle;
+  if(bt.busy) return;
+  setBattleBusy(true);
+
+  const pm  = G.party[bt.pIdx];
+  const em  = bt.enemy;
+  const pmv = MOVES[pm.moves[idx]];
+  const emv = MOVES[pick(em.moves)];
+
+  // speed check (priority moves go first)
+  const pPri=(pmv.priority||0), ePri=(emv.priority||0);
+  const pFirst = pPri>ePri || (pPri===ePri && pm.spd>=em.spd);
+
+  const turn = async ()=>{
+    // player status
+    const pSkip = applyPoison(pm,'p');
+    if(!pSkip) await doAttack(pm,pmv,em,'p','e');
+    if(em.curHp<=0) return endBattle(true);
+    await wait(400);
+    const eSkip = applyPoison(em,'e');
+    if(!eSkip) await doAttack(em,emv,pm,'e','p');
+    if(pm.curHp<=0) return handlePlayerFaint();
+    setBattleBusy(false);
+  };
+
+  const turnReverse = async ()=>{
+    const eSkip = applyPoison(em,'e');
+    if(!eSkip) await doAttack(em,emv,pm,'e','p');
+    if(pm.curHp<=0) return handlePlayerFaint();
+    await wait(400);
+    const pSkip = applyPoison(pm,'p');
+    if(!pSkip) await doAttack(pm,pmv,em,'p','e');
+    if(em.curHp<=0) return endBattle(true);
+    setBattleBusy(false);
+  };
+
+  if(pFirst) await turn();
+  else await turnReverse();
+}
+
+async function handlePlayerFaint(){
+  const bt=G.battle;
+  blog(`${G.party[bt.pIdx].name} fainted!`,'lb');
+  await wait(600);
+  // find next conscious mon
+  const next = G.party.findIndex((m,i)=>i>bt.pIdx && m.curHp>0);
+  if(next===-1){
+    blog('You have no more Pokémon! Blacking out...','lb');
+    await wait(800);
+    showOv(null);
+    G.mode='walk';
+    healParty();
+    G.player.x=5; G.player.y=5;
+    startDlg('NEON CENTER','You blacked out! Your Pokémon were taken to the Neon Center.', null);
+  } else {
+    bt.pIdx=next;
+    blog(`Go, ${G.party[next].name}!`,'ls');
+    refreshBattleCards();
+    buildMoveButtons();
+    setBattleBusy(false);
+  }
+}
+
+async function endBattle(won){
+  const bt=G.battle;
+  if(!won){
+    blog(`${bt.enemy.name} ran away!`,'ls');
+    await wait(600);
+    G.mode='walk';
+    showOv(null);
+    return;
+  }
+  blog(`${bt.enemy.name} fainted!`,'lb');
+  await wait(500);
+  if(!bt.isWild && bt.trainerNpc){
+    const npc=bt.trainerNpc;
+    bt.trainerMonIdx++;
+    if(bt.trainerMonIdx < npc.party.length){
+      const next=npc.party[bt.trainerMonIdx];
+      next.curHp=next.maxHp;
+      blog(`${npc.name} sent out ${next.name}!`,'ls');
+      bt.enemy=next;
+      await wait(500);
+      refreshBattleCards();
+      setBattleBusy(false);
+      return;
+    }
+    // trainer fully defeated
+    blog(`You defeated ${npc.name}!`,'lb');
+    npc.beaten=true;
+    G.badges++;
+    updateHUD();
+    await wait(800);
+    showOv(null);
+    G.mode='walk';
+    startDlg(npc.name, npc.postBattle, null);
+  } else {
+    showOv(null);
+    G.mode='walk';
+  }
+}
+
+// ════════════════════════════════════════════
+//  CATCH MECHANIC
+// ════════════════════════════════════════════
+async function throwBall(){
+  const bt=G.battle;
+  if(bt.busy||!bt.isWild) return;
+  if(G.balls<=0){ blog('You have no Poké Balls!','ls'); return; }
+  setBattleBusy(true);
+  G.balls--;
+  updateHUD();
+  document.getElementById('throw-btn').textContent=`⚾ THROW BALL (${G.balls})`;
+  blog('You threw a Poké Ball!','lc');
+  await wait(500);
+
+  const em=bt.enemy;
+  const catchChance = ((3*em.maxHp - 2*em.curHp)/(3*em.maxHp)) * (em.catchRate/255);
+
+  // 3 shake checks
+  let shakes=0;
+  for(let i=0;i<3;i++){
+    await wait(500);
+    if(Math.random()<catchChance){ shakes++; blog(`The ball shook... (${shakes})  ★`,'lc'); }
+    else { blog('The ball burst open!','ls'); break; }
+  }
+
+  if(shakes===3){
+    await wait(400);
+    blog(`Gotcha! ${em.name} was caught!`,'lb');
+    await wait(600);
+    if(G.party.length<6){
+      G.party.push(em);
+      blog(`${em.name} was added to your party!`,'lg');
+    } else {
+      blog(`Your party is full — ${em.name} was released.`,'ls');
+    }
+    updateHUD();
+    await wait(700);
+    showOv(null);
+    G.mode='walk';
+  } else {
+    // enemy counter-attacks
+    await wait(400);
+    const emv=MOVES[pick(em.moves)];
+    const pm=G.party[bt.pIdx];
+    await doAttack(em,emv,pm,'e','p');
+    if(pm.curHp<=0){ await handlePlayerFaint(); return; }
+    setBattleBusy(false);
+  }
+}
+
+// ════════════════════════════════════════════
+//  POTION & RUN
+// ════════════════════════════════════════════
+async function usePotion(){
+  const bt=G.battle;
+  if(bt.busy) return;
+  setBattleBusy(true);
+  const pm=G.party[bt.pIdx];
+  const heal=Math.min(pm.maxHp-pm.curHp, 30);
+  pm.curHp+=heal;
+  G.potions--;
+  updateHUD();
+  blog(`${pm.name} recovered ${heal} HP!`,'lg');
+  if(!document.getElementById('pot-btn')){ } else {
+    const pb=document.getElementById('pot-btn');
+    if(G.potions<=0) pb.remove();
+    else pb.textContent=`💊 POTION (${G.potions})`;
+  }
+  setCard('p',pm,`Lv${pm.level}`);
+  await wait(400);
+  // enemy turn
+  const em=bt.enemy;
+  const emv=MOVES[pick(em.moves)];
+  await doAttack(em,emv,pm,'e','p');
+  if(pm.curHp<=0){ await handlePlayerFaint(); return; }
+  setBattleBusy(false);
+}
+
+function tryRun(){
+  const bt=G.battle;
+  if(bt.busy) return;
+  if(!bt.isWild){ blog("You can't run from a trainer battle!",'ls'); return; }
+  blog('Got away safely!','ls');
+  setTimeout(()=>{ showOv(null); G.mode='walk'; }, 700);
+}
+</script>
+</body>
+</html>
