@@ -2,137 +2,682 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Pokemon Battle</title>
+  <title>Pokemon Roguelike</title>
   <style>
-    body { font-family: monospace; background: #1a1a1a; color: #eee; max-width: 500px; margin: 40px auto; padding: 20px; }
-    h1 { text-align: center; color: #ffcb05; }
-    .pokemon { background: #2a2a2a; border-radius: 8px; padding: 16px; margin: 10px 0; }
-    .name { font-size: 1.2rem; font-weight: bold; }
-    .hp-bar { background: #444; border-radius: 4px; height: 12px; margin: 6px 0; }
-    .hp-fill { height: 100%; border-radius: 4px; background: #4caf50; transition: width 0.4s; }
-    .hp-text { font-size: 0.85rem; color: #aaa; }
-    .moves { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 16px 0; }
-    button { padding: 10px; background: #3a3a3a; color: #eee; border: 1px solid #555; border-radius: 6px; cursor: pointer; font-family: monospace; }
-    button:hover:not(:disabled) { background: #ffcb05; color: #000; }
-    button:disabled { opacity: 0.4; cursor: not-allowed; }
-    #log { background: #111; border-radius: 6px; padding: 10px; height: 120px; overflow-y: auto; font-size: 0.85rem; line-height: 1.8; }
-    #result { text-align: center; font-size: 1.3rem; font-weight: bold; margin: 16px 0; color: #ffcb05; }
-    #restart { display: none; margin: 0 auto; padding: 10px 30px; background: #ffcb05; color: #000; border: none; border-radius: 20px; font-size: 1rem; cursor: pointer; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: monospace;
+      background: #0d0d0d;
+      color: #eee;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .screen { display: none; width: 480px; padding: 24px; }
+    .screen.active { display: block; }
+
+    h1 { color: #ffcb05; text-align: center; font-size: 1.8rem; margin-bottom: 6px; }
+    h2 { color: #a0c4ff; text-align: center; margin-bottom: 16px; font-size: 1rem; }
+    .sub { color: #888; text-align: center; font-size: 0.8rem; margin-bottom: 20px; }
+
+    /* ── Starter pick ── */
+    .starter-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; }
+    .starter-card {
+      background: #1e1e1e;
+      border: 2px solid #333;
+      border-radius: 10px;
+      padding: 16px 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .starter-card:hover { border-color: #ffcb05; }
+    .starter-card.picked { border-color: #ffcb05; background: #2a2600; box-shadow: 0 0 12px #ffcb0544; }
+    .starter-card .sprite { font-size: 3rem; }
+    .starter-card .pname { font-weight: bold; margin: 6px 0 2px; }
+    .starter-card .type-tag { font-size: 0.7rem; padding: 2px 8px; border-radius: 10px; display: inline-block; }
+    .starter-card .desc { font-size: 0.72rem; color: #888; margin-top: 6px; }
+
+    /* ── Progress bar ── */
+    .progress-track {
+      display: flex;
+      gap: 5px;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+    .stage-dot {
+      width: 28px; height: 10px;
+      border-radius: 5px;
+      background: #333;
+      transition: background 0.3s;
+    }
+    .stage-dot.done { background: #4caf50; }
+    .stage-dot.current { background: #ffcb05; }
+    .stage-dot.boss { background: #333; border: 1px solid #e040fb; }
+    .stage-dot.boss.done { background: #e040fb; }
+    .stage-dot.boss.current { background: #e040fb; box-shadow: 0 0 8px #e040fb; }
+
+    /* ── Battle ── */
+    .fighter {
+      background: #1e1e1e;
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+    .fighter .row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .fighter .fname { font-weight: bold; font-size: 1rem; }
+    .fighter .flabel { font-size: 0.72rem; color: #888; }
+    .hp-bar { background: #333; border-radius: 4px; height: 12px; }
+    .hp-fill { height: 100%; border-radius: 4px; transition: width 0.4s, background 0.4s; }
+    .hp-text { font-size: 0.78rem; color: #aaa; margin-top: 3px; }
+
+    .moves { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0; }
+    .move-btn {
+      padding: 10px 6px;
+      background: #1e1e1e;
+      border: 1px solid #444;
+      border-radius: 6px;
+      color: #eee;
+      cursor: pointer;
+      font-family: monospace;
+      font-size: 0.88rem;
+      text-align: left;
+      transition: all 0.12s;
+    }
+    .move-btn:hover:not(:disabled) { border-color: #ffcb05; background: #2a2600; }
+    .move-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .move-btn .mname { display: block; font-weight: bold; }
+    .move-btn .minfo { font-size: 0.68rem; color: #888; }
+
+    /* ── Log ── */
+    #log {
+      background: #111;
+      border-radius: 6px;
+      padding: 10px 12px;
+      height: 100px;
+      overflow-y: auto;
+      font-size: 0.82rem;
+      line-height: 1.75;
+      border: 1px solid #222;
+    }
+    #log .l-dmg   { color: #ff6b6b; }
+    #log .l-heal  { color: #6bffa8; }
+    #log .l-big   { color: #ffcb05; font-weight: bold; }
+    #log .l-sys   { color: #a0c4ff; }
+
+    /* ── After-win reward ── */
+    .reward-box { background: #1e1e1e; border-radius: 10px; padding: 20px; text-align: center; }
+    .reward-box h2 { color: #ffcb05; margin-bottom: 6px; }
+    .reward-box .sub { margin-bottom: 18px; }
+    .reward-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .reward-btn {
+      padding: 12px 8px;
+      background: #2a2a2a;
+      border: 1px solid #555;
+      border-radius: 8px;
+      color: #eee;
+      cursor: pointer;
+      font-family: monospace;
+      transition: all 0.15s;
+    }
+    .reward-btn:hover { border-color: #ffcb05; background: #2a2600; }
+    .reward-btn .r-icon { font-size: 1.6rem; display: block; margin-bottom: 4px; }
+    .reward-btn .r-name { font-weight: bold; font-size: 0.9rem; }
+    .reward-btn .r-desc { font-size: 0.72rem; color: #888; margin-top: 2px; }
+
+    /* ── Trainer status bar ── */
+    .trainer-bar {
+      display: flex;
+      justify-content: space-between;
+      background: #1a1a1a;
+      border-radius: 6px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+      font-size: 0.8rem;
+      color: #aaa;
+    }
+    .trainer-bar span { color: #ffcb05; font-weight: bold; }
+
+    /* ── Generic buttons ── */
+    .btn-main {
+      display: block;
+      width: 100%;
+      padding: 12px;
+      background: #ffcb05;
+      color: #000;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: bold;
+      font-family: monospace;
+      cursor: pointer;
+      margin-top: 16px;
+      transition: opacity 0.15s;
+    }
+    .btn-main:hover { opacity: 0.85; }
+    .btn-main:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    /* ── Game over / win ── */
+    .end-box { text-align: center; }
+    .end-box .big-emoji { font-size: 5rem; margin: 10px 0; }
+    .end-box h1 { margin-bottom: 8px; }
+    .end-box p { color: #888; margin-bottom: 6px; font-size: 0.9rem; }
+    .end-box .run-summary { background: #1e1e1e; border-radius: 8px; padding: 14px; margin: 16px 0; text-align: left; font-size: 0.82rem; line-height: 2; }
+
+    /* type colours */
+    .fire     { background: #c03010; }
+    .water    { background: #2060d0; }
+    .grass    { background: #2a7a20; }
+    .normal   { background: #666; }
+    .electric { background: #b08800; }
+    .psychic  { background: #a02060; }
+    .rock     { background: #806020; }
+    .ghost    { background: #503080; }
+    .dragon   { background: #4020c0; }
+    .ice      { background: #208080; }
+    .poison   { background: #703070; }
+    .fighting { background: #802010; }
   </style>
 </head>
 <body>
-  <h1>Pokemon Battle</h1>
 
-  <div class="pokemon">
-    <div class="name" id="p-name"></div>
-    <div class="hp-bar"><div class="hp-fill" id="p-bar"></div></div>
-    <div class="hp-text" id="p-hp"></div>
+<!-- TITLE SCREEN -->
+<div class="screen active" id="screen-title">
+  <h1>Pokemon Roguelike</h1>
+  <p class="sub">Defeat all 8 trainers to become Champion.<br>Lose a battle and you start over.</p>
+  <div style="font-size:4rem;text-align:center;margin:20px 0;">🏆</div>
+  <button class="btn-main" onclick="show('screen-starter')">New Run</button>
+</div>
+
+<!-- STARTER SCREEN -->
+<div class="screen" id="screen-starter">
+  <h1>Choose Your Starter</h1>
+  <p class="sub">Pick wisely — you're stuck with this one.</p>
+  <div class="starter-grid" id="starter-grid"></div>
+  <button class="btn-main" id="pick-btn" disabled onclick="beginRun()">Choose!</button>
+</div>
+
+<!-- BATTLE SCREEN -->
+<div class="screen" id="screen-battle">
+  <div class="trainer-bar">
+    <div>Trainer: <span id="tb-name">Red</span></div>
+    <div>Stage: <span id="tb-stage">1</span>/8</div>
+    <div>Wins: <span id="tb-wins">0</span></div>
   </div>
+  <div class="progress-track" id="progress-track"></div>
 
-  <div class="pokemon">
-    <div class="name" id="e-name"></div>
+  <div class="fighter">
+    <div class="row">
+      <span class="fname" id="e-name"></span>
+      <span class="flabel">Enemy</span>
+    </div>
     <div class="hp-bar"><div class="hp-fill" id="e-bar"></div></div>
     <div class="hp-text" id="e-hp"></div>
   </div>
 
+  <div class="fighter">
+    <div class="row">
+      <span class="fname" id="p-name"></span>
+      <span class="flabel">You</span>
+    </div>
+    <div class="hp-bar"><div class="hp-fill" id="p-bar"></div></div>
+    <div class="hp-text" id="p-hp"></div>
+  </div>
+
   <div class="moves" id="moves"></div>
   <div id="log"></div>
-  <div id="result"></div>
-  <button id="restart" onclick="location.reload()">Play Again</button>
+</div>
+
+<!-- REWARD SCREEN -->
+<div class="screen" id="screen-reward">
+  <h1>Battle Won!</h1>
+  <p class="sub" id="reward-stage-msg"></p>
+  <div class="reward-box">
+    <h2>Choose a Reward</h2>
+    <p class="sub">Pick one to help you on your journey.</p>
+    <div class="reward-choices" id="reward-choices"></div>
+  </div>
+</div>
+
+<!-- GAME OVER SCREEN -->
+<div class="screen" id="screen-gameover">
+  <div class="end-box">
+    <div class="big-emoji">💀</div>
+    <h1 style="color:#f44336">Blacked Out!</h1>
+    <p>Your Pokemon fainted...</p>
+    <div class="run-summary" id="go-summary"></div>
+    <button class="btn-main" onclick="location.reload()">Try Again</button>
+  </div>
+</div>
+
+<!-- WIN SCREEN -->
+<div class="screen" id="screen-win">
+  <div class="end-box">
+    <div class="big-emoji">🏆</div>
+    <h1 style="color:#ffcb05">Champion!</h1>
+    <p>You conquered all 8 trainers!</p>
+    <div class="run-summary" id="win-summary"></div>
+    <button class="btn-main" onclick="location.reload()">Play Again</button>
+  </div>
+</div>
 
 <script>
-const POKEMON = [
-  { name: 'Charizard 🔥', hp: 150, atk: 90, moves: ['Flamethrower', 'Dragon Claw', 'Fly', 'Scratch'] },
-  { name: 'Blastoise 💧', hp: 160, atk: 80, moves: ['Hydro Pump', 'Ice Beam', 'Tackle', 'Bite'] },
-  { name: 'Venusaur 🌿',  hp: 160, atk: 82, moves: ['Solar Beam', 'Razor Leaf', 'Vine Whip', 'Tackle'] },
-  { name: 'Pikachu ⚡',   hp: 120, atk: 95, moves: ['Thunderbolt', 'Quick Attack', 'Thunder', 'Tackle'] },
-  { name: 'Mewtwo 🔮',    hp: 170, atk: 110, moves: ['Psystrike', 'Shadow Ball', 'Ice Beam', 'Psychic'] },
+// ─────────────────────────────────────────────
+//  DATA
+// ─────────────────────────────────────────────
+
+const STARTERS = [
+  {
+    id: 'bulbasaur', name: 'Bulbasaur', sprite: '🌿', type: 'grass',
+    desc: 'Bulky & balanced', hp: 145, atk: 75, def: 90,
+    moves: [
+      { name: 'Razor Leaf', type: 'grass',  power: 75 },
+      { name: 'Vine Whip',  type: 'grass',  power: 55 },
+      { name: 'Tackle',     type: 'normal', power: 45 },
+      { name: 'Growl',      type: 'normal', power: 0, effect: 'weaken' },
+    ]
+  },
+  {
+    id: 'charmander', name: 'Charmander', sprite: '🔥', type: 'fire',
+    desc: 'High attack, glass cannon', hp: 118, atk: 100, def: 65,
+    moves: [
+      { name: 'Flamethrower', type: 'fire',   power: 90 },
+      { name: 'Scratch',      type: 'normal', power: 50 },
+      { name: 'Ember',        type: 'fire',   power: 60 },
+      { name: 'Growl',        type: 'normal', power: 0, effect: 'weaken' },
+    ]
+  },
+  {
+    id: 'squirtle', name: 'Squirtle', sprite: '💧', type: 'water',
+    desc: 'High defense & HP', hp: 155, atk: 70, def: 100,
+    moves: [
+      { name: 'Water Gun',  type: 'water',  power: 65 },
+      { name: 'Bubble',     type: 'water',  power: 50 },
+      { name: 'Tackle',     type: 'normal', power: 45 },
+      { name: 'Withdraw',   type: 'normal', power: 0, effect: 'defend' },
+    ]
+  }
 ];
 
-// Pick player as first, enemy as random other
-const player = { ...POKEMON[0], curHp: POKEMON[0].hp };
-const enemies = POKEMON.slice(1);
-const base = enemies[Math.floor(Math.random() * enemies.length)];
-const enemy = { ...base, curHp: base.hp };
+// TYPE effectiveness chart (attacking type -> defending type -> multiplier)
+const EFF = {
+  fire:   { grass: 2, water: 0.5, fire: 0.5, ice: 2 },
+  water:  { fire: 2, grass: 0.5, water: 0.5, rock: 2 },
+  grass:  { water: 2, fire: 0.5, grass: 0.5, rock: 2 },
+  normal: {},
+  electric: { water: 2, grass: 0.5, electric: 0.5 },
+  psychic:  { fighting: 2, ghost: 0 },
+  rock:     { fire: 2, ice: 2, fighting: 0.5, grass: 0.5 },
+  ghost:    { psychic: 2, normal: 0, ghost: 2 },
+  dragon:   { dragon: 2 },
+  ice:      { grass: 2, dragon: 2, water: 0.5, ice: 0.5 },
+  poison:   { grass: 2 },
+  fighting: { normal: 2, ice: 2, rock: 2, ghost: 0 },
+};
 
+// Enemy roster — grouped by difficulty tier
+const ENEMIES = {
+  1: [
+    { name: 'Pidgey',    sprite: '🐦', type: 'normal',   hp: 90,  atk: 50, def: 45, moves: [{ name:'Gust', type:'normal', power:50 },{ name:'Tackle', type:'normal', power:40 }] },
+    { name: 'Rattata',   sprite: '🐭', type: 'normal',   hp: 80,  atk: 55, def: 40, moves: [{ name:'Bite', type:'normal', power:55 },{ name:'Tackle', type:'normal', power:40 }] },
+    { name: 'Caterpie',  sprite: '🐛', type: 'grass',    hp: 100, atk: 40, def: 50, moves: [{ name:'Tackle', type:'normal', power:40 },{ name:'String Shot', type:'normal', power:30 }] },
+  ],
+  2: [
+    { name: 'Geodude',   sprite: '🪨', type: 'rock',     hp: 110, atk: 70, def: 80, moves: [{ name:'Rock Throw', type:'rock', power:65 },{ name:'Tackle', type:'normal', power:40 }] },
+    { name: 'Oddish',    sprite: '🌸', type: 'grass',    hp: 105, atk: 60, def: 65, moves: [{ name:'Absorb', type:'grass', power:55 },{ name:'Acid', type:'poison', power:50 }] },
+    { name: 'Psyduck',   sprite: '🦆', type: 'water',    hp: 110, atk: 65, def: 60, moves: [{ name:'Water Gun', type:'water', power:65 },{ name:'Scratch', type:'normal', power:45 }] },
+  ],
+  3: [
+    { name: 'Machop',    sprite: '💪', type: 'fighting',  hp: 125, atk: 90, def: 60, moves: [{ name:'Karate Chop', type:'fighting', power:75 },{ name:'Low Kick', type:'fighting', power:60 }] },
+    { name: 'Growlithe', sprite: '🐕', type: 'fire',      hp: 120, atk: 90, def: 65, moves: [{ name:'Flamethrower', type:'fire', power:90 },{ name:'Bite', type:'normal', power:60 }] },
+    { name: 'Tentacruel',sprite: '🪼', type: 'water',     hp: 130, atk: 80, def: 75, moves: [{ name:'Surf', type:'water', power:90 },{ name:'Poison Jab', type:'poison', power:70 }] },
+  ],
+  4: [
+    { name: 'Haunter',   sprite: '👻', type: 'ghost',     hp: 115, atk: 100, def: 60, moves: [{ name:'Shadow Ball', type:'ghost', power:80 },{ name:'Lick', type:'ghost', power:60 }] },
+    { name: 'Cloyster',  sprite: '🐚', type: 'ice',       hp: 135, atk: 85,  def: 110, moves: [{ name:'Ice Beam', type:'ice', power:90 },{ name:'Tackle', type:'normal', power:55 }] },
+    { name: 'Electrode', sprite: '💣', type: 'electric',  hp: 120, atk: 95,  def: 70, moves: [{ name:'Thunderbolt', type:'electric', power:90 },{ name:'Tackle', type:'normal', power:50 }] },
+  ],
+};
+
+// Boss encounters for stages 4 and 8
+const BOSSES = {
+  4: { name: 'Misty', sprite: '🌊', label: 'Gym Leader',
+       enemy: { name: 'Starmie', sprite: '⭐', type: 'water', hp: 155, atk: 105, def: 90,
+                moves: [{ name:'Hydro Pump', type:'water', power:110 },{ name:'Psychic', type:'psychic', power:90 },{ name:'Ice Beam', type:'ice', power:90 }] }},
+  8: { name: 'Blue', sprite: '😤', label: 'RIVAL — Final Boss',
+       enemy: { name: 'Blastoise', sprite: '🐢', type: 'water', hp: 180, atk: 120, def: 110,
+                moves: [{ name:'Hydro Pump', type:'water', power:110 },{ name:'Ice Beam', type:'ice', power:90 },{ name:'Flash Cannon', type:'normal', power:80 }] }},
+};
+
+const REWARDS = [
+  { id: 'heal-full',  icon: '💊', name: 'Full Restore',   desc: 'Restore all HP',            apply: p => { p.curHp = p.maxHp; } },
+  { id: 'heal-half',  icon: '🧪', name: 'Super Potion',   desc: 'Restore 50% HP',            apply: p => { p.curHp = Math.min(p.maxHp, p.curHp + Math.floor(p.maxHp * 0.5)); } },
+  { id: 'atk-up',     icon: '⚔️',  name: 'Attack Up',     desc: '+15 Attack permanently',    apply: p => { p.atk += 15; } },
+  { id: 'hp-up',      icon: '❤️',  name: 'HP Up',         desc: '+30 Max HP, restore 30 HP', apply: p => { p.maxHp += 30; p.curHp += 30; } },
+  { id: 'def-up',     icon: '🛡️',  name: 'Defense Up',    desc: '+15 Defense permanently',   apply: p => { p.def += 15; } },
+  { id: 'heal-30',    icon: '🍬',  name: 'Oran Berry',    desc: 'Restore 30 HP',             apply: p => { p.curHp = Math.min(p.maxHp, p.curHp + 30); } },
+];
+
+// ─────────────────────────────────────────────
+//  STATE
+// ─────────────────────────────────────────────
+
+let run = {}; // { player, stage, wins, trainerName }
 let busy = false;
+let pickedStarter = null;
 
-function render() {
-  document.getElementById('p-name').textContent = player.name;
-  document.getElementById('e-name').textContent = enemy.name + ' (Enemy)';
-  updateHp('p', player);
-  updateHp('e', enemy);
+// ─────────────────────────────────────────────
+//  HELPERS
+// ─────────────────────────────────────────────
+
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
 }
 
-function updateHp(side, p) {
-  const pct = Math.max(0, p.curHp / p.hp * 100);
-  const bar = document.getElementById(side + '-bar');
-  bar.style.width = pct + '%';
-  bar.style.background = pct > 50 ? '#4caf50' : pct > 25 ? '#ffc107' : '#f44336';
-  document.getElementById(side + '-hp').textContent = `HP: ${Math.max(0, p.curHp)} / ${p.hp}`;
+function wait(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+function rand(min, max) { return min + Math.floor(Math.random() * (max - min + 1)); }
+
+function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+function log(msg, cls = '') {
+  const el = document.getElementById('log');
+  const d = document.createElement('div');
+  if (cls) d.className = cls;
+  d.textContent = msg;
+  el.appendChild(d);
+  el.scrollTop = el.scrollHeight;
 }
 
-function buildMoves() {
+function clearLog() { document.getElementById('log').innerHTML = ''; }
+
+// ─────────────────────────────────────────────
+//  STARTER SELECT
+// ─────────────────────────────────────────────
+
+function buildStarterScreen() {
+  const grid = document.getElementById('starter-grid');
+  grid.innerHTML = '';
+  STARTERS.forEach(s => {
+    const card = document.createElement('div');
+    card.className = 'starter-card';
+    card.innerHTML = `
+      <div class="sprite">${s.sprite}</div>
+      <div class="pname">${s.name}</div>
+      <span class="type-tag ${s.type}">${s.type.toUpperCase()}</span>
+      <div class="desc">${s.desc}</div>
+      <div style="font-size:0.7rem;color:#666;margin-top:6px">
+        HP:${s.hp} ATK:${s.atk} DEF:${s.def}
+      </div>`;
+    card.onclick = () => {
+      document.querySelectorAll('.starter-card').forEach(c => c.classList.remove('picked'));
+      card.classList.add('picked');
+      pickedStarter = s;
+      document.getElementById('pick-btn').disabled = false;
+    };
+    grid.appendChild(card);
+  });
+}
+
+function beginRun() {
+  if (!pickedStarter) return;
+  const p = { ...pickedStarter };
+  p.maxHp = p.hp;
+  p.curHp = p.hp;
+  p.defMul = 1;
+  p.moves = p.moves.map(m => ({ ...m }));
+
+  run = { player: p, stage: 1, wins: 0, startName: p.name };
+  showBattle();
+}
+
+// ─────────────────────────────────────────────
+//  PROGRESS TRACK
+// ─────────────────────────────────────────────
+
+function buildProgressTrack() {
+  const el = document.getElementById('progress-track');
+  el.innerHTML = '';
+  for (let i = 1; i <= 8; i++) {
+    const d = document.createElement('div');
+    d.className = 'stage-dot' + (i === 4 || i === 8 ? ' boss' : '');
+    if (i < run.stage) d.classList.add('done');
+    if (i === run.stage) d.classList.add('current');
+    d.title = (i === 4 ? 'Boss: Misty' : i === 8 ? 'Boss: Blue' : `Stage ${i}`);
+    el.appendChild(d);
+  }
+}
+
+// ─────────────────────────────────────────────
+//  BATTLE
+// ─────────────────────────────────────────────
+
+function enemyForStage(stage) {
+  if (BOSSES[stage]) return { ...BOSSES[stage].enemy, curHp: BOSSES[stage].enemy.hp, defMul: 1 };
+  const tier = stage <= 2 ? 1 : stage <= 4 ? 2 : stage <= 6 ? 3 : 4;
+  const base = pick(ENEMIES[tier]);
+  // scale stats with stage
+  const scale = 1 + (stage - 1) * 0.08;
+  return {
+    ...base,
+    hp:  Math.round(base.hp  * scale),
+    atk: Math.round(base.atk * scale),
+    def: Math.round(base.def * scale),
+    curHp: Math.round(base.hp * scale),
+    defMul: 1,
+    moves: base.moves.map(m => ({ ...m })),
+  };
+}
+
+function showBattle() {
+  const stage = run.stage;
+  const isBoss = !!BOSSES[stage];
+  run.enemy = enemyForStage(stage);
+  busy = false;
+
+  // Trainer bar
+  const trainerName = isBoss ? BOSSES[stage].name : `Trainer #${stage}`;
+  document.getElementById('tb-name').textContent = trainerName;
+  document.getElementById('tb-stage').textContent = stage;
+  document.getElementById('tb-wins').textContent = run.wins;
+
+  buildProgressTrack();
+  renderFighter('p', run.player);
+  renderFighter('e', run.enemy);
+  buildMoveButtons();
+  clearLog();
+
+  if (isBoss) {
+    log(`⚠️ ${BOSSES[stage].label} ${BOSSES[stage].name} wants to battle!`, 'l-big');
+  } else {
+    log(`Stage ${stage}: A wild ${run.enemy.name} appeared!`, 'l-sys');
+  }
+
+  show('screen-battle');
+}
+
+function renderFighter(side, p) {
+  const pct = Math.max(0, p.curHp / p.maxHp);
+  document.getElementById(`${side}-name`).textContent = `${p.sprite || ''} ${p.name}`;
+  const bar = document.getElementById(`${side}-bar`);
+  bar.style.width = (pct * 100) + '%';
+  bar.style.background = pct > 0.5 ? '#4caf50' : pct > 0.25 ? '#ffc107' : '#f44336';
+  document.getElementById(`${side}-hp`).textContent = `HP: ${Math.max(0, p.curHp)} / ${p.maxHp}`;
+}
+
+function buildMoveButtons() {
   const grid = document.getElementById('moves');
-  player.moves.forEach(m => {
+  grid.innerHTML = '';
+  run.player.moves.forEach((m, i) => {
     const btn = document.createElement('button');
-    btn.textContent = m;
-    btn.onclick = () => takeTurn(m);
+    btn.className = 'move-btn';
+    btn.dataset.i = i;
+    btn.innerHTML = `<span class="mname">${m.name}</span><span class="minfo">${m.type.toUpperCase()} · PWR ${m.power || '—'}</span>`;
+    btn.onclick = () => playerTurn(i);
     grid.appendChild(btn);
   });
 }
 
-function damage(atk) {
-  return Math.floor(atk * (0.8 + Math.random() * 0.4));
+function setButtons(on) {
+  document.querySelectorAll('.move-btn').forEach(b => b.disabled = !on);
 }
 
-function log(msg) {
-  const el = document.getElementById('log');
-  el.innerHTML += `<div>${msg}</div>`;
-  el.scrollTop = el.scrollHeight;
+function typeEff(atkType, defType) {
+  return (EFF[atkType] || {})[defType] ?? 1;
 }
 
-async function takeTurn(move) {
+function calcDmg(attacker, move, defender) {
+  if (!move.power) return 0;
+  const eff = typeEff(move.type, defender.type);
+  if (eff === 0) return -1; // no effect
+  const base = Math.round(((2 * 50 / 5 + 2) * move.power * (attacker.atk / (defender.def * (defender.defMul || 1)))) / 50 + 2);
+  const crit = Math.random() < 0.1 ? 1.5 : 1;
+  const rng  = 0.85 + Math.random() * 0.15;
+  return { dmg: Math.round(base * eff * crit * rng), crit: crit > 1, eff };
+}
+
+function applyEffect(move, attacker, defender) {
+  if (move.effect === 'weaken') {
+    defender.atk = Math.round(defender.atk * 0.85);
+    log(`${defender.name}'s attack fell!`, 'l-sys');
+  } else if (move.effect === 'defend') {
+    attacker.defMul = (attacker.defMul || 1) * 1.4;
+    log(`${attacker.name}'s defense rose!`, 'l-sys');
+  }
+}
+
+function doMove(attacker, move, defender, aSide, dSide) {
+  log(`${attacker.name} used ${move.name}!`);
+
+  if (!move.power) {
+    applyEffect(move, attacker, defender);
+    return;
+  }
+
+  const result = calcDmg(attacker, move, defender);
+  if (result === -1 || result.dmg === 0) {
+    log("It had no effect...", 'l-sys');
+    return;
+  }
+
+  const { dmg, crit, eff } = result;
+  if (eff >= 2)   log("It's super effective!", 'l-big');
+  if (eff < 1)    log("It's not very effective...", 'l-sys');
+  if (crit)       log("A critical hit!", 'l-big');
+
+  defender.curHp -= dmg;
+  log(`${defender.name} took ${dmg} damage!`, 'l-dmg');
+  renderFighter(dSide, defender);
+}
+
+async function playerTurn(idx) {
   if (busy) return;
   busy = true;
   setButtons(false);
 
-  // Player attacks
-  const pdmg = damage(player.atk);
-  enemy.curHp -= pdmg;
-  log(`${player.name} used ${move}! (-${pdmg} HP)`);
-  updateHp('e', enemy);
-  await wait(600);
+  const pMove = run.player.moves[idx];
+  const eMove = pick(run.enemy.moves);
 
-  if (enemy.curHp <= 0) { return end(true); }
+  // Faster goes first (tie = player first)
+  const pFirst = (run.player.speed || 80) >= (run.enemy.speed || 70);
 
-  // Enemy attacks
-  const emove = enemy.moves[Math.floor(Math.random() * enemy.moves.length)];
-  const edmg = damage(enemy.atk);
-  player.curHp -= edmg;
-  log(`${enemy.name} used ${emove}! (-${edmg} HP)`);
-  updateHp('p', player);
-  await wait(400);
-
-  if (player.curHp <= 0) { return end(false); }
+  if (pFirst) {
+    doMove(run.player, pMove, run.enemy, 'p', 'e');
+    await wait(500);
+    if (run.enemy.curHp <= 0) return battleWon();
+    doMove(run.enemy, eMove, run.player, 'e', 'p');
+    await wait(400);
+    if (run.player.curHp <= 0) return battleLost();
+  } else {
+    doMove(run.enemy, eMove, run.player, 'e', 'p');
+    await wait(500);
+    if (run.player.curHp <= 0) return battleLost();
+    doMove(run.player, pMove, run.enemy, 'p', 'e');
+    await wait(400);
+    if (run.enemy.curHp <= 0) return battleWon();
+  }
 
   busy = false;
   setButtons(true);
 }
 
-function end(win) {
-  document.getElementById('result').textContent = win ? '🏆 You Win!' : '💀 You Lose!';
-  document.getElementById('restart').style.display = 'block';
+// ─────────────────────────────────────────────
+//  WIN / LOSE
+// ─────────────────────────────────────────────
+
+async function battleWon() {
+  run.wins++;
+  log(`${run.enemy.name} fainted! You win!`, 'l-big');
+  await wait(800);
+
+  if (run.stage >= 8) return showWin();
+
+  run.stage++;
+  showReward();
 }
 
-function setButtons(on) {
-  document.querySelectorAll('#moves button').forEach(b => b.disabled = !on);
+function battleLost() {
+  run.player.curHp = 0;
+  renderFighter('p', run.player);
+  log(`${run.player.name} fainted... BLACKED OUT!`, 'l-big');
+  setTimeout(showGameOver, 1200);
 }
 
-function wait(ms) { return new Promise(r => setTimeout(r, ms)); }
+// ─────────────────────────────────────────────
+//  REWARD
+// ─────────────────────────────────────────────
 
-render();
-buildMoves();
+function showReward() {
+  const stage = run.stage;
+  document.getElementById('reward-stage-msg').textContent =
+    `Heading into Stage ${stage}${BOSSES[stage] ? ' — BOSS BATTLE ahead!' : ''}`;
+
+  // Pick 2 random distinct rewards
+  const pool = [...REWARDS].sort(() => Math.random() - 0.5).slice(0, 2);
+  const choices = document.getElementById('reward-choices');
+  choices.innerHTML = '';
+  pool.forEach(r => {
+    const btn = document.createElement('button');
+    btn.className = 'reward-btn';
+    btn.innerHTML = `<span class="r-icon">${r.icon}</span><span class="r-name">${r.name}</span><span class="r-desc">${r.desc}</span>`;
+    btn.onclick = () => {
+      r.apply(run.player);
+      showBattle();
+    };
+    choices.appendChild(btn);
+  });
+
+  show('screen-reward');
+}
+
+// ─────────────────────────────────────────────
+//  END SCREENS
+// ─────────────────────────────────────────────
+
+function showGameOver() {
+  document.getElementById('go-summary').innerHTML =
+    `Starter: ${run.player.sprite} ${run.startName}<br>` +
+    `Fell at Stage: ${run.stage} / 8<br>` +
+    `Battles Won: ${run.wins}<br>` +
+    `Lost to: ${run.enemy.name}`;
+  show('screen-gameover');
+}
+
+function showWin() {
+  document.getElementById('win-summary').innerHTML =
+    `Starter: ${run.player.sprite} ${run.startName}<br>` +
+    `Final HP: ${Math.max(0, run.player.curHp)} / ${run.player.maxHp}<br>` +
+    `Final ATK: ${run.player.atk} · DEF: ${run.player.def}<br>` +
+    `Battles Won: ${run.wins}`;
+  show('screen-win');
+}
+
+// ─────────────────────────────────────────────
+//  INIT
+// ─────────────────────────────────────────────
+buildStarterScreen();
 </script>
 </body>
 </html>
