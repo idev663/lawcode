@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inbox Investigator — Spot the Scam</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #1a1a2e;
+    color: #e0e0e0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* ── Header ── */
+  .header {
+    width: 100%;
+    background: linear-gradient(135deg, #0f3460, #16213e);
+    border-bottom: 1px solid #0f3460;
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 2px 20px rgba(0,0,0,.4);
+  }
+  .header-title { font-size: 1.4rem; font-weight: 700; color: #e94560; letter-spacing: .5px; }
+  .header-sub { font-size: .75rem; color: #8888aa; margin-top: 2px; }
+  .score-board { display: flex; gap: 24px; }
+  .score-item { text-align: center; }
+  .score-num { font-size: 1.6rem; font-weight: 700; color: #e94560; line-height: 1; }
+  .score-label { font-size: .65rem; color: #8888aa; text-transform: uppercase; letter-spacing: 1px; }
+
+  /* ── Main layout ── */
+  .main { width: 100%; max-width: 860px; padding: 24px 16px; flex: 1; }
+
+  /* ── API Key screen ── */
+  #api-screen {
+    display: flex; flex-direction: column; align-items: center;
+    justify-content: center; min-height: 60vh; gap: 20px; text-align: center;
+  }
+  .api-card {
+    background: #16213e; border: 1px solid #0f3460; border-radius: 16px;
+    padding: 40px; max-width: 480px; width: 100%;
+  }
+  .api-card h2 { color: #e94560; margin-bottom: 12px; font-size: 1.5rem; }
+  .api-card p { color: #9999bb; font-size: .9rem; margin-bottom: 24px; line-height: 1.6; }
+  .api-input {
+    width: 100%; background: #0f1930; border: 1px solid #2a2a5a;
+    border-radius: 8px; padding: 12px 16px; color: #e0e0e0;
+    font-size: .9rem; margin-bottom: 16px; outline: none;
+    transition: border-color .2s;
+  }
+  .api-input:focus { border-color: #e94560; }
+  .btn {
+    background: #e94560; color: #fff; border: none; border-radius: 8px;
+    padding: 12px 28px; font-size: 1rem; font-weight: 600; cursor: pointer;
+    transition: background .2s, transform .1s;
+  }
+  .btn:hover { background: #c73652; }
+  .btn:active { transform: scale(.97); }
+  .btn:disabled { background: #555; cursor: not-allowed; transform: none; }
+
+  /* ── Game screen ── */
+  #game-screen { display: none; }
+
+  /* Progress */
+  .progress-bar-wrap {
+    height: 6px; background: #0f1930; border-radius: 3px; margin-bottom: 20px;
+  }
+  .progress-bar {
+    height: 100%; background: linear-gradient(90deg, #e94560, #ff6b6b);
+    border-radius: 3px; transition: width .4s ease;
+  }
+
+  /* Email client */
+  .email-client {
+    background: #f5f5f0; border-radius: 12px; overflow: hidden;
+    box-shadow: 0 8px 40px rgba(0,0,0,.5); color: #1a1a1a;
+  }
+  .email-toolbar {
+    background: #e8e8e2; border-bottom: 1px solid #ccc;
+    padding: 8px 16px; display: flex; align-items: center; gap: 8px;
+  }
+  .dot { width: 12px; height: 12px; border-radius: 50%; }
+  .dot-red { background: #ff5f57; }
+  .dot-yellow { background: #ffbd2e; }
+  .dot-green { background: #28ca41; }
+  .email-app-name { margin-left: 8px; font-size: .8rem; color: #666; font-weight: 600; }
+
+  .email-header {
+    padding: 20px 24px 16px;
+    border-bottom: 1px solid #ddd;
+    background: #fff;
+  }
+  .email-subject {
+    font-size: 1.25rem; font-weight: 700; color: #111; margin-bottom: 12px;
+  }
+  .email-meta { display: flex; flex-direction: column; gap: 4px; }
+  .email-meta-row { display: flex; gap: 8px; font-size: .83rem; }
+  .meta-label { color: #777; min-width: 42px; }
+  .meta-value { color: #222; }
+  .sender-email { color: #555; font-size: .78rem; margin-top: 1px; }
+
+  .email-body {
+    padding: 24px; background: #fff; font-size: .92rem;
+    line-height: 1.7; color: #222; min-height: 200px;
+    white-space: pre-wrap; word-break: break-word;
+    max-height: 380px; overflow-y: auto;
+  }
+
+  /* Action buttons */
+  .action-row {
+    display: flex; gap: 16px; margin-top: 20px;
+  }
+  .btn-scam {
+    flex: 1; background: linear-gradient(135deg, #c0392b, #e74c3c);
+    color: #fff; border: none; border-radius: 10px; padding: 16px;
+    font-size: 1.05rem; font-weight: 700; cursor: pointer;
+    transition: opacity .2s, transform .1s;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .btn-legit {
+    flex: 1; background: linear-gradient(135deg, #1e8449, #27ae60);
+    color: #fff; border: none; border-radius: 10px; padding: 16px;
+    font-size: 1.05rem; font-weight: 700; cursor: pointer;
+    transition: opacity .2s, transform .1s;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .btn-scam:hover { opacity: .88; }
+  .btn-legit:hover { opacity: .88; }
+  .btn-scam:active, .btn-legit:active { transform: scale(.97); }
+  .btn-scam:disabled, .btn-legit:disabled { opacity: .4; cursor: not-allowed; }
+
+  /* Verdict card */
+  .verdict-card {
+    margin-top: 20px; border-radius: 12px; padding: 20px 24px;
+    animation: fadeIn .3s ease;
+  }
+  .verdict-card.correct { background: #0d2b1c; border: 1px solid #1e8449; }
+  .verdict-card.wrong { background: #2b0d0d; border: 1px solid #c0392b; }
+  .verdict-top {
+    display: flex; align-items: center; gap: 12px; margin-bottom: 12px;
+  }
+  .verdict-icon { font-size: 1.8rem; }
+  .verdict-title { font-size: 1.1rem; font-weight: 700; }
+  .verdict-card.correct .verdict-title { color: #2ecc71; }
+  .verdict-card.wrong .verdict-title { color: #e74c3c; }
+  .verdict-badge {
+    display: inline-block; padding: 3px 10px; border-radius: 20px;
+    font-size: .72rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: .5px; margin-left: auto;
+  }
+  .badge-scam { background: #c0392b; color: #fff; }
+  .badge-legit { background: #1e8449; color: #fff; }
+
+  .tells-section { margin-top: 12px; }
+  .tells-title { font-size: .8rem; color: #8888aa; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+  .tells-list { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+  .tells-list li {
+    display: flex; align-items: flex-start; gap: 8px;
+    font-size: .88rem; color: #c0c0d8; line-height: 1.5;
+  }
+  .tells-list li::before { content: '→'; color: #e94560; flex-shrink: 0; margin-top: 2px; }
+
+  .next-btn-wrap { display: flex; justify-content: flex-end; margin-top: 16px; }
+
+  /* Loading spinner */
+  .loading-wrap {
+    display: flex; flex-direction: column; align-items: center;
+    justify-content: center; padding: 80px 0; gap: 16px;
+  }
+  .spinner {
+    width: 44px; height: 44px; border: 3px solid #2a2a5a;
+    border-top-color: #e94560; border-radius: 50%;
+    animation: spin .7s linear infinite;
+  }
+  .loading-text { color: #8888aa; font-size: .9rem; }
+
+  /* Results screen */
+  #result-screen { display: none; }
+  .result-card {
+    background: #16213e; border: 1px solid #0f3460; border-radius: 16px;
+    padding: 40px; text-align: center; margin-top: 40px;
+  }
+  .result-emoji { font-size: 4rem; margin-bottom: 16px; }
+  .result-title { font-size: 1.8rem; font-weight: 700; color: #e94560; margin-bottom: 8px; }
+  .result-score { font-size: 1.1rem; color: #8888aa; margin-bottom: 24px; }
+  .result-breakdown {
+    display: flex; gap: 24px; justify-content: center; margin-bottom: 28px;
+  }
+  .rb-item { text-align: center; }
+  .rb-num { font-size: 2rem; font-weight: 700; }
+  .rb-num.correct { color: #2ecc71; }
+  .rb-num.wrong { color: #e74c3c; }
+  .rb-label { font-size: .75rem; color: #8888aa; text-transform: uppercase; letter-spacing: 1px; }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  .hint { font-size: .75rem; color: #666; margin-top: 8px; }
+
+  /* Streamed text cursor */
+  .cursor { display: inline-block; width: 2px; height: 1em; background: #555; margin-left: 2px; animation: blink .7s step-end infinite; vertical-align: text-bottom; }
+  @keyframes blink { 50% { opacity: 0; } }
+</style>
+</head>
+<body>
+
+<!-- ── Header ── -->
+<div class="header">
+  <div>
+    <div class="header-title">📬 Inbox Investigator</div>
+    <div class="header-sub">Can you spot the scam?</div>
+  </div>
+  <div class="score-board" id="score-board" style="display:none">
+    <div class="score-item">
+      <div class="score-num" id="sc-correct">0</div>
+      <div class="score-label">Correct</div>
+    </div>
+    <div class="score-item">
+      <div class="score-num" id="sc-round">1/10</div>
+      <div class="score-label">Round</div>
+    </div>
+    <div class="score-item">
+      <div class="score-num" id="sc-streak">0🔥</div>
+      <div class="score-label">Streak</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Main ── -->
+<div class="main">
+
+  <!-- API Key entry -->
+  <div id="api-screen">
+    <div class="api-card">
+      <h2>🔑 Enter Your API Key</h2>
+      <p>This game uses the Claude API to generate hyper-realistic emails in real time — both scams and legitimate messages. Your key is stored only in your browser.</p>
+      <input class="api-input" type="password" id="api-key-input" placeholder="sk-ant-api03-…" autocomplete="off">
+      <div class="hint" style="text-align:left; margin-bottom:16px;">Get a key at console.anthropic.com</div>
+      <button class="btn" id="start-btn" onclick="startGame()">Start Game →</button>
+    </div>
+  </div>
+
+  <!-- Game -->
+  <div id="game-screen">
+    <div class="progress-bar-wrap">
+      <div class="progress-bar" id="progress-bar" style="width:0%"></div>
+    </div>
+
+    <div id="email-area">
+      <!-- populated by JS -->
+    </div>
+
+    <div class="action-row" id="action-row" style="display:none">
+      <button class="btn-scam" id="btn-scam" onclick="guess(true)">🚨 This is a Scam</button>
+      <button class="btn-legit" id="btn-legit" onclick="guess(false)">✅ Looks Legitimate</button>
+    </div>
+
+    <div id="verdict-area"></div>
+  </div>
+
+  <!-- Results -->
+  <div id="result-screen">
+    <div class="result-card">
+      <div class="result-emoji" id="res-emoji">🎉</div>
+      <div class="result-title" id="res-title">Game Over!</div>
+      <div class="result-score" id="res-score"></div>
+      <div class="result-breakdown">
+        <div class="rb-item">
+          <div class="rb-num correct" id="res-correct">0</div>
+          <div class="rb-label">Correct</div>
+        </div>
+        <div class="rb-item">
+          <div class="rb-num wrong" id="res-wrong">0</div>
+          <div class="rb-label">Wrong</div>
+        </div>
+      </div>
+      <button class="btn" onclick="restartGame()">Play Again</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const TOTAL_ROUNDS = 10;
+
+let apiKey = '';
+let round = 0;
+let correctCount = 0;
+let wrongCount = 0;
+let streak = 0;
+let currentEmail = null;
+let generating = false;
+
+// ── Helpers ──────────────────────────────────────────
+
+function show(id) { document.getElementById(id).style.display = 'block'; }
+function hide(id) { document.getElementById(id).style.display = 'none'; }
+function q(id) { return document.getElementById(id); }
+
+function updateScoreboard() {
+  q('sc-correct').textContent = correctCount;
+  q('sc-round').textContent = `${round}/${TOTAL_ROUNDS}`;
+  q('sc-streak').textContent = `${streak}🔥`;
+  q('progress-bar').style.width = `${(round / TOTAL_ROUNDS) * 100}%`;
+}
+
+// ── API Key & Start ───────────────────────────────────
+
+function startGame() {
+  const key = q('api-key-input').value.trim();
+  if (!key.startsWith('sk-ant')) {
+    alert('Please enter a valid Anthropic API key (starts with sk-ant)');
+    return;
+  }
+  apiKey = key;
+  localStorage.setItem('ii_api_key', key);
+
+  hide('api-screen');
+  show('game-screen');
+  q('score-board').style.display = 'flex';
+
+  round = 0; correctCount = 0; wrongCount = 0; streak = 0;
+  updateScoreboard();
+  nextRound();
+}
+
+function restartGame() {
+  hide('result-screen');
+  show('game-screen');
+  q('score-board').style.display = 'flex';
+  round = 0; correctCount = 0; wrongCount = 0; streak = 0;
+  updateScoreboard();
+  nextRound();
+}
+
+// Pre-load API key from localStorage
+window.addEventListener('DOMContentLoaded', () => {
+  const saved = localStorage.getItem('ii_api_key');
+  if (saved) q('api-key-input').value = saved;
+});
+
+// ── Email generation ──────────────────────────────────
+
+// We alternate somewhat randomly: 60% scam, 40% legit but never predict
+function shouldBeScam(rnd) {
+  // Use a pre-shuffled pattern so the player can't game it
+  const pattern = [1,0,1,1,0,1,0,1,1,0]; // 1=scam 0=legit
+  return pattern[rnd % pattern.length] === 1;
+}
+
+// Categories to keep emails varied
+const SCAM_TYPES = [
+  'a phishing email pretending to be from a major bank (e.g. Chase, Bank of America, Barclays)',
+  'a fake package delivery notification (UPS, FedEx, DHL, Royal Mail)',
+  'a prize/lottery winning notification',
+  'a fake tech-support alert (Microsoft, Apple, Google)',
+  'a fake invoice / billing alert from a well-known SaaS company (e.g. Netflix, PayPal, Amazon)',
+  'a romance/investment scam initial contact',
+  'a government impersonation scam (IRS, HMRC, Social Security)',
+  'a job offer scam',
+  'a crypto investment opportunity scam',
+  'a fake account security alert',
+];
+const LEGIT_TYPES = [
+  'a real password reset email from a tech company',
+  'a genuine shipping confirmation from an online retailer',
+  'a newsletter or product update from a SaaS company the user subscribes to',
+  'a legitimate bank statement or transaction notification',
+  'a real HR onboarding or payslip email from an employer',
+  'a genuine appointment reminder from a medical practice or clinic',
+  'a legitimate order confirmation from an e-commerce store',
+  'a real event invitation from a professional organization',
+];
+
+function pickRandom(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+async function generateEmail(isScam, roundIndex) {
+  const emailType = isScam
+    ? pickRandom(SCAM_TYPES)
+    : pickRandom(LEGIT_TYPES);
+
+  const scamInstruction = isScam ? `
+You are generating a SCAM email of this type: ${emailType}.
+
+The scam must be VERY convincing — it should look almost indistinguishable from a real email. Include:
+- A realistic sender name and a spoofed-but-plausible email address (e.g. support@paypa1-secure.com, noreply@amazon-delivery-uk.net)
+- A well-formatted, professional-looking body with correct logos references, branding language, and formatting
+- Subtle red flags that a savvy person COULD spot (urgency language, slightly wrong domain, a suspicious link URL mentioned, unusual request)
+- But overall the email should be polished enough that a casual reader might miss the flags
+` : `
+You are generating a LEGITIMATE (non-scam) email of this type: ${emailType}.
+
+This must be a real-looking, entirely normal email. Include:
+- A legitimate, realistic sender name and correct official email address (e.g. no-reply@netflix.com, support@github.com)
+- Professional, accurate branding and language
+- NO suspicious links, NO urgency manipulation, NO strange requests
+- It should be completely benign and trustworthy
+`;
+
+  const prompt = `${scamInstruction}
+
+Produce exactly this JSON (no markdown fences, no extra text):
+{
+  "sender_name": "...",
+  "sender_email": "...",
+  "subject": "...",
+  "body": "...",
+  "is_scam": ${isScam},
+  "tells": ["tell 1", "tell 2", "tell 3"]
+}
+
+"tells" should list 2-4 key points that explain why this email IS or IS NOT a scam. For scams, list the red flags. For legitimate emails, list the trust signals. Keep each tell under 20 words.
+
+The "body" should be realistic email body text, 100-250 words, with proper salutations and sign-off. Use \\n for line breaks.`;
+
+  const response = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-api-key': apiKey,
+      'anthropic-version': '2023-06-01',
+      'anthropic-dangerous-direct-browser-access': 'true',
+    },
+    body: JSON.stringify({
+      model: 'claude-opus-4-6',
+      max_tokens: 1024,
+      messages: [{ role: 'user', content: prompt }],
+    }),
+  });
+
+  if (!response.ok) {
+    const err = await response.json();
+    throw new Error(err?.error?.message || `API error ${response.status}`);
+  }
+
+  const data = await response.json();
+  const text = data.content[0].text.trim();
+
+  // Strip markdown fences if Claude added them despite instructions
+  const cleaned = text.replace(/^```(?:json)?\n?/, '').replace(/\n?```$/, '').trim();
+  return JSON.parse(cleaned);
+}
+
+// ── Streaming body display ────────────────────────────
+
+function renderEmailShell(email) {
+  return `
+  <div class="email-client">
+    <div class="email-toolbar">
+      <div class="dot dot-red"></div>
+      <div class="dot dot-yellow"></div>
+      <div class="dot dot-green"></div>
+      <span class="email-app-name">Mail</span>
+    </div>
+    <div class="email-header">
+      <div class="email-subject">${escapeHtml(email.subject)}</div>
+      <div class="email-meta">
+        <div class="email-meta-row">
+          <span class="meta-label">From:</span>
+          <span class="meta-value">
+            <strong>${escapeHtml(email.sender_name)}</strong>
+            <span class="sender-email">&lt;${escapeHtml(email.sender_email)}&gt;</span>
+          </span>
+        </div>
+        <div class="email-meta-row">
+          <span class="meta-label">To:</span>
+          <span class="meta-value">you@example.com</span>
+        </div>
+      </div>
+    </div>
+    <div class="email-body" id="email-body-text">${escapeHtml(email.body)}</div>
+  </div>`;
+}
+
+function escapeHtml(s) {
+  return String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+// ── Game flow ─────────────────────────────────────────
+
+async function nextRound() {
+  if (round >= TOTAL_ROUNDS) {
+    showResults();
+    return;
+  }
+
+  round++;
+  updateScoreboard();
+  currentEmail = null;
+  generating = true;
+
+  // Disable buttons, clear verdict
+  q('action-row').style.display = 'none';
+  q('verdict-area').innerHTML = '';
+
+  // Show loading
+  q('email-area').innerHTML = `
+    <div class="loading-wrap">
+      <div class="spinner"></div>
+      <div class="loading-text">Generating email ${round} of ${TOTAL_ROUNDS}…</div>
+    </div>`;
+
+  const isScam = shouldBeScam(round - 1);
+
+  try {
+    const email = await generateEmail(isScam, round - 1);
+    currentEmail = email;
+    generating = false;
+
+    // Render email
+    q('email-area').innerHTML = renderEmailShell(email);
+    q('action-row').style.display = 'flex';
+    q('btn-scam').disabled = false;
+    q('btn-legit').disabled = false;
+
+  } catch (err) {
+    generating = false;
+    q('email-area').innerHTML = `
+      <div class="loading-wrap">
+        <div style="color:#e74c3c; font-size:1rem;">⚠️ Error: ${escapeHtml(err.message)}</div>
+        <button class="btn" onclick="nextRound()" style="margin-top:16px;">Retry</button>
+      </div>`;
+  }
+}
+
+function guess(userSaysScam) {
+  if (!currentEmail || generating) return;
+
+  q('btn-scam').disabled = true;
+  q('btn-legit').disabled = true;
+
+  const actuallyScam = currentEmail.is_scam;
+  const correct = (userSaysScam === actuallyScam);
+
+  if (correct) {
+    correctCount++;
+    streak++;
+  } else {
+    wrongCount++;
+    streak = 0;
+  }
+  updateScoreboard();
+
+  // Render verdict
+  const tells = (currentEmail.tells || []).map(t => `<li>${escapeHtml(t)}</li>`).join('');
+  const badge = actuallyScam
+    ? '<span class="verdict-badge badge-scam">🚨 Scam</span>'
+    : '<span class="verdict-badge badge-legit">✅ Legitimate</span>';
+
+  const tellsLabel = actuallyScam ? 'Red flags in this email' : 'Trust signals in this email';
+
+  q('verdict-area').innerHTML = `
+    <div class="verdict-card ${correct ? 'correct' : 'wrong'}">
+      <div class="verdict-top">
+        <span class="verdict-icon">${correct ? '🎯' : '😬'}</span>
+        <span class="verdict-title">${correct ? 'Correct!' : 'Wrong!'}</span>
+        ${badge}
+      </div>
+      <div class="tells-section">
+        <div class="tells-title">${tellsLabel}</div>
+        <ul class="tells-list">${tells}</ul>
+      </div>
+      <div class="next-btn-wrap">
+        <button class="btn" onclick="nextRound()">
+          ${round >= TOTAL_ROUNDS ? 'See Results →' : 'Next Email →'}
+        </button>
+      </div>
+    </div>`;
+
+  q('verdict-area').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function showResults() {
+  hide('game-screen');
+  q('score-board').style.display = 'none';
+  show('result-screen');
+
+  const pct = Math.round((correctCount / TOTAL_ROUNDS) * 100);
+  let emoji = '🤔';
+  let title = 'Keep practicing!';
+  if (pct >= 90) { emoji = '🏆'; title = 'Elite Scam Detector!'; }
+  else if (pct >= 70) { emoji = '🎉'; title = 'Great Instincts!'; }
+  else if (pct >= 50) { emoji = '👍'; title = 'Decent Eye!'; }
+
+  q('res-emoji').textContent = emoji;
+  q('res-title').textContent = title;
+  q('res-score').textContent = `You scored ${correctCount} out of ${TOTAL_ROUNDS} (${pct}%)`;
+  q('res-correct').textContent = correctCount;
+  q('res-wrong').textContent = wrongCount;
+}
+</script>
+</body>
+</html>
